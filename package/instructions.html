@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>AlienCovers instructions</title>
+<style>
+@page { size:A4; margin:15mm 16mm; }
+body { font:10.6pt/1.45 "Segoe UI",sans-serif; color:#17212a; margin:0; }
+header { display:flex; align-items:center; gap:12px; border-bottom:2px solid #712bf9; padding-bottom:8px; }
+header img { width:42px; height:42px; border-radius:50%; } h1 { font-size:20pt; margin:0; }
+header span { margin-left:auto; color:#5a6872; }
+h2 { font-size:13pt; margin:15px 0 4px; color:#5a22c9; break-after:avoid; }
+ol,ul { margin:4px 0; padding-left:20px; } li { margin:3px 0; } p { margin:5px 0; }
+.shot { width:100%; border-radius:6px; margin:10px 0 2px; }
+.note { background:#f4effd; border-left:3px solid #712bf9; padding:7px 11px; margin:8px 0; break-inside:avoid; }
+table { border-collapse:collapse; width:100%; } td { padding:3px 8px 3px 0; vertical-align:top; border-bottom:1px solid #e3e9ec; } td:first-child { font-weight:600; white-space:nowrap; width:34%; }
+code { font-family:Consolas,monospace; font-size:9.6pt; } section { break-inside:avoid; }
+</style>
+<header><img src="../Resources/logo.png" alt=""><h1>AlienCovers</h1><span>Instructions, version @VERSION@</span></header>
+<p>Split a song into stems, get a MIDI version of every part, swap the sounds, and finish it in a multitrack DAW. For 64-bit Windows 10 and 11.</p>
+<img class="shot" src="../docs/screenshot.png" alt="">
+<section><h2>1. Start it</h2>
+<ol>
+<li>Right-click the zip, choose <b>Extract All</b>, and open the folder. Don't run it from inside the zip.</li>
+<li>Double-click <b>AlienCovers.exe</b>. There's nothing to install.</li>
+<li>If Windows says "unknown publisher", choose <b>More info &gt; Run anyway</b>. The app isn't code-signed. Only do this if you trust where you got it.</li>
+</ol></section>
+<section><h2>2. Install the AI engine (once, to split songs)</h2>
+<ol>
+<li>On the start screen, press <b>INSTALL</b>. You can also double-click <b>Install AI Engine.bat</b>.</li>
+<li>It downloads about 1 GB, or about 3.5 GB if you have an NVIDIA graphics card. You don't need one: without it, the app uses your processor. Keep the window open until it says it's ready.</li>
+</ol>
+<p>You don't need Python or admin rights. If the download is interrupted, run it again and it continues. Beats, synths, tempo and key changes, recording and VSTs all work without it.</p></section>
+<section><h2>3. Split your first song</h2>
+<ol>
+<li>Drop an MP3, WAV or FLAC on the start screen. With an NVIDIA card it takes about as long as the song itself. Without one, allow about 3 times the length of the song on a fast PC, and longer on an older one.</li>
+<li>Press <b>Space</b> to play. You hear the MIDI version. <b>HEAR: STEMS</b> at the top switches to the original stems.</li>
+<li>Click a track, then choose a new instrument in the <b>SOUND</b> panel. Right-click a track to use a VST3 instrument.</li>
+<li>Turn <b>TEMPO</b> and <b>KEY</b>, or double-click the number to type a value. Everything follows.</li>
+<li>Use <b>EXPORT</b> to save the song, separate tracks, the stems, or MIDI.</li>
+</ol></section>
+<section><h2>4. Edit and record</h2>
+<table>
+<tr><td>Fix or add notes</td><td>Double-click a track to open the EDITOR. Double-click adds or deletes a note; drag moves it.</td></tr>
+<tr><td>Cut or repeat a section</td><td>Drag across the lanes, then CUT or DUPLICATE. Ctrl+Z undoes it.</td></tr>
+<tr><td>Tighten the timing</td><td>Press QUANTIZE, press PLAY and drag the slider until it feels right. You can change it again later.</td></tr>
+<tr><td>Hear the tune</td><td>Lead lines go to "Synth Melody" and chords to "Keys &amp; Synths". Un-mute "Vocal Melody" to have an instrument play the sung tune.</td></tr>
+<tr><td>Record a part</td><td>+ TRACK, then REC, and play a MIDI keyboard, the KEYS panel or the PADS. Turn your MIDI keyboard on in the AUDIO menu.</td></tr>
+<tr><td>Record vocals</td><td>+ TRACK &gt; Vocal track, then RECORD TAKE. Use headphones.</td></tr>
+<tr><td>Mix with your plugins</td><td>MIXER, then "+ insert". 64-bit VST3 only; older VST2 (.dll) plugins don't load.</td></tr>
+</table>
+<p>Press <b>F1</b> in the app for the full manual and all shortcuts.</p></section>
+<section><h2>5. Use it inside your DAW (optional)</h2>
+<p>Copy the <code>AlienCovers.vst3</code> folder to <code>C:\Program Files\Common Files\VST3</code> and rescan your plugins. For song splitting, install the AI engine from step 2 first.</p></section>
+<section><h2>If something goes wrong</h2>
+<table>
+<tr><td>No sound</td><td>Press AUDIO at the top, choose your speakers or interface, and play a test sound.</td></tr>
+<tr><td>The microphone isn't recorded</td><td>Choose it in the same place. Also allow it in Windows: Settings &gt; Privacy &amp; security &gt; Microphone.</td></tr>
+<tr><td>The engine won't install</td><td>Check your internet connection and free space (5 GB, or 10 GB with NVIDIA), then run it again.</td></tr>
+<tr><td>Where are my files?</td><td>Documents\AlienCovers\Songs and Documents\AlienCovers\Exports.</td></tr>
+<tr><td>Remove everything</td><td>Delete this folder, and <code>%LOCALAPPDATA%\AlienCovers</code>. Your projects stay in Documents.</td></tr>
+</table></section>
+<section class="note"><b>Licence.</b> Free and open source (GNU AGPL v3), including for commercial use, with <b>no warranty</b>. The music you make is yours. The source code is in <code>Source code.zip</code>.
+<br><b>Copyright.</b> The songs you load still belong to their owners. Releasing a cover normally needs a mechanical licence, and releasing the stems themselves needs the recording owner's permission.</section>
+</html>

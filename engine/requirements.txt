@@ -1,0 +1,16 @@
+# AlienCovers analysis engine (installed by setup_engine.ps1, which installs PyTorch first:
+# the CUDA build on NVIDIA machines, the CPU build otherwise)
+demucs==4.0.1
+librosa
+soundfile
+pretty_midi
+numpy
+# vocal melody: CREPE pitch tracker (model weights ship inside the wheel)
+torchcrepe==0.0.24
+# basic-pitch's own deps (it is installed with --no-deps to avoid its TensorFlow pin; we use ONNX)
+onnxruntime
+mir-eval
+resampy<0.4.3
+scikit-learn
+scipy
+typing-extensions

@@ -1,0 +1,12 @@
+build/
+build-*/
+out/
+*.zip
+__pycache__/
+*.pyc
+.vs/
+.vscode/
+Songs/
+Exports/
+*.wav
+*.mp3

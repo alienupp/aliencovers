@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AlienCovers: stem splitter, MIDI and DAW in one</title>
+<meta name="description" content="Free, open source Windows app that splits songs into stems, writes a MIDI version of each part, and opens everything in a multitrack DAW.">
+<link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css">
+<main>
+<header><img src="logo.png" alt=""><a href="index.html">AlienCovers</a></header>
+<h1>Split a song. Swap the sounds. Make it yours.</h1>
+<p>AlienCovers reads a song's tempo and key, splits it into stems, and writes a MIDI version of each one. Everything opens in a multitrack DAW with a mixer. Free and open source, for Windows.</p>
+<div class="row">
+  <a class="btn" id="download" hidden>Download for Windows</a>
+  <a class="btn alt" id="repo" hidden>Source code</a>
+  <a class="btn alt" href="donate.html">Support the project</a>
+</div>
+<p class="small">Free. Version 0.8, for 64-bit Windows 10 and 11. No account and no ads.</p>
+<img class="shot" src="screenshot.png" alt="The AlienCovers arrange view, with MIDI tracks, chords, transport and sound controls">
+<h2>What you can do</h2>
+<ul>
+<li><strong>Split a song</strong> into vocals, drums, bass, guitar, piano and other, with a MIDI track for each part.</li>
+<li><strong>Restyle it</strong> in one of 16 styles, from bachata, salsa and reggaeton to house, trap and synthwave.</li>
+<li><strong>Change the tempo and key.</strong> Stems, vocals and MIDI all follow.</li>
+<li><strong>Replace any part</strong> with built-in synths, your samples, or your VST3 instruments.</li>
+<li><strong>Edit</strong> in a piano roll: cut, duplicate, undo, and a quantize slider you can hear as you drag.</li>
+<li><strong>Record</strong> with a MIDI keyboard, drum pads, computer keys or a microphone.</li>
+<li><strong>Mix</strong> with VST3 effects, sidechain and a master limiter.</li>
+<li><strong>Export</strong> the song, its tracks, the stems, or MIDI.</li>
+</ul>
+<h2>Install it</h2>
+<ol>
+<li>Press <strong>Download for Windows</strong>, then choose <strong>AlienCovers-Portable-v0.8.zip</strong> under Assets.</li>
+<li>Right-click the zip, choose <strong>Extract All</strong>, and open <strong>AlienCovers.exe</strong> in the new folder.</li>
+<li>To split songs, press <strong>INSTALL</strong> on the start screen once. It downloads about 1 GB, or 3.5 GB with an NVIDIA graphics card.</li>
+</ol>
+<p><strong>If Windows says "Windows protected your PC":</strong> the app isn't code-signed yet, so Windows doesn't recognise it. If you trust it, choose <strong>More info</strong>, then <strong>Run anyway</strong>. The full source code is on GitHub.</p>
+<p><strong>For your DAW:</strong> copy the <code>AlienCovers.vst3</code> folder to <code>C:\Program Files\Common Files\VST3</code> and rescan your plugins.</p>
+<h2>Good to know</h2>
+<ul>
+<li>It works without an NVIDIA card, but splitting takes longer: about 3 times the length of the song on a fast laptop.</li>
+<li>The MIDI is a strong starting point. Expect to tidy up dense songs.</li>
+<li>Releasing a cover normally needs a licence from the song's writers, and releasing audio made from the stems needs permission from the recording's owner.</li>
+</ul>
+<h2>Licence</h2>
+<p>AGPL-3.0: free for personal and commercial use, with no warranty. The licence covers the software, not the music you make with it.</p>
+<p class="small">&copy; 2026 AlienUPP. VST is a trademark of Steinberg Media Technologies GmbH.</p>
+</main>
+<script src="links.js"></script>
+<script>
+const L = window.LINKS;
+if (L.repo) {
+  repo.href = L.repo; repo.hidden = false;
+  download.href = L.repo + "/releases/latest"; download.hidden = false;
+}
+</script>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support AlienCovers</title>
+<link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css">
+<main>
+<header><img src="logo.png" alt=""><a href="index.html">AlienCovers</a></header>
+<h1>Support AlienCovers</h1>
+<p>AlienCovers is free, with no locked features and no ads. If it saved you time or helped you finish a song, a donation helps keep it going.</p>
+<div class="row" id="buttons"></div>
+<p id="none" hidden>Donations aren't open yet. You can still help in the ways below.</p>
+<h2>Other ways to help</h2>
+<ul>
+<li>Tell another musician about it.</li>
+<li><span id="star">Star the project and report bugs on GitHub.</span></li>
+<li>Share what you made with it.</li>
+</ul>
+<h2>Good to know</h2>
+<p>A donation is a thank-you, not a purchase. It doesn't unlock anything or include support, and AlienCovers comes with no warranty. AlienCovers isn't a registered charity, so donations aren't tax-deductible.</p>
+</main>
+<script src="links.js"></script>
+<script>
+const L = window.LINKS;
+for (const d of L.donate) {
+  const a = document.createElement("a");
+  a.className = "btn"; a.href = d.url; a.textContent = "Donate with " + d.name; a.rel = "noopener";
+  buttons.append(a);
+}
+if (!L.donate.length) { buttons.hidden = true; none.hidden = false; }
+if (L.repo) star.innerHTML = '<a href="' + L.repo + '">Star the project and report bugs on GitHub.</a>';
+</script>
+</html>

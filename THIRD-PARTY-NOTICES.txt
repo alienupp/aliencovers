@@ -1,0 +1,65 @@
+AlienCovers is licensed under the GNU AGPL v3 (see LICENSE). It is built with these components:
+
+JUCE 8.0.4 (https://juce.com), Copyright (c) Raw Material Software Limited - used under the GNU AGPL v3.
+It includes the VST3 SDK, Copyright (c) Steinberg Media Technologies GmbH - used under the GNU GPL v3.
+VST is a trademark of Steinberg Media Technologies GmbH, registered in Europe and other countries.
+
+Signalsmith Stretch 1.4.0 (time-stretching for Tempo Match)
+MIT License
+
+Copyright (c) 2022 Geraint Luff / Signalsmith Audio Ltd.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Signalsmith Linear 0.6.6
+MIT License
+
+Copyright (c) 2025 Signalsmith Audio
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+Downloaded by the AI engine installer from their own sources (not part of the AlienCovers download):
+  Python 3.12 (PSF License)
+  PyTorch and torchaudio (BSD 3-Clause)
+  Demucs 4.0.1 and its htdemucs models, Copyright (c) Meta Platforms (MIT License). The models were trained on the
+    MUSDB18-HQ dataset, which is itself for research use, plus other songs.
+  Basic Pitch 0.4.0, Copyright (c) Spotify AB (Apache License 2.0)
+  torchcrepe 0.0.24, the CREPE pitch tracker (MIT License)
+  librosa (ISC License), ONNX Runtime (MIT License) and other Python packages under their own licences
+  Seed-VC (https://github.com/Plachtaa/seed-vc, commit 51383ef), GNU GPL v3. Its models: Seed-VC weights (GPL v3),
+    RMVPE (MIT), BigVGAN v2 (MIT), Whisper (Apache 2.0), CAM++ (Apache 2.0).
+    AlienCovers runs Seed-VC as a separate program through engine/aliencovers_voice.py.
