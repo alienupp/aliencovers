@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(AlienCovers VERSION 0.8.0)
+project(AlienCovers VERSION 0.8.1)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

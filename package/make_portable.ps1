@@ -3,7 +3,7 @@
 param([string]$Build = "$env:LOCALAPPDATA\AlienCovers\build", [string]$Out = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)), [string]$Version = "")
 $ErrorActionPreference = "Stop"
 $src  = Split-Path -Parent $PSScriptRoot
-if (-not $Version) { $Version = [regex]::Match((Get-Content "$src\CMakeLists.txt" -Raw), 'project\(AlienCovers VERSION (\d+\.\d+)').Groups[1].Value }
+if (-not $Version) { $Version = [regex]::Match((Get-Content "$src\CMakeLists.txt" -Raw), 'project\(AlienCovers VERSION (\d+\.\d+\.\d+)').Groups[1].Value }
 $name = "AlienCovers-Portable-v$Version"
 $work = Join-Path $env:TEMP "$name-build"
 $stage = Join-Path $work "AlienCovers"
@@ -43,6 +43,7 @@ Copy-Item $pdf $stage
 $code = Join-Path $work "source\AlienCovers"
 New-Item -ItemType Directory -Force $code | Out-Null
 Get-ChildItem $src -Force | Where-Object { $_.Name -notlike "*.zip" -and $_.Name -notin ".git", "build" } | Copy-Item -Destination $code -Recurse
+Remove-Item "$code\docs\demo.mp4" -ErrorAction SilentlyContinue   # only the website needs the video
 Get-ChildItem $code -Recurse -Force -Directory -Filter "__pycache__" | Remove-Item -Recurse -Force
 Compress-Archive -Path $code -DestinationPath "$stage\Source code.zip" -CompressionLevel Optimal
 

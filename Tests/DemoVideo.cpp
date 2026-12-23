@@ -333,7 +333,7 @@ int main (int argc, char** argv)
     d.speak ("00");
     d.songPos = (int) (rate * 1.0);
     d.say ("1. Drop in a song", "MP3, WAV or FLAC, straight onto the start screen.");
-    d.card ("ALIENCOVERS", { "Split a song. Swap the sounds. Make it yours.", "How to use it, with \"" + name + "\" by Reddy Ralph" }, 5.0, false, true);
+    d.card ("ALIENCOVERS", { "Split a song. Swap the sounds. Make it yours.", "How to use it, with \"" + name + "\", an original track" }, 5.0, false, true);
     d.speak ("01");
 
     // ---- 1. drop the song

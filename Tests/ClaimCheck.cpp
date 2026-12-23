@@ -523,12 +523,90 @@ static void testStyles (const juce::File& folder)
     }
 }
 
+// "First Contact": the original track used in the demo video. 100 BPM, A minor, 36 bars, played a little loosely
+// so that the QUANTIZE scene has something to tighten.
+static void writeDemoSong (const juce::File& out)
+{
+    AlienCoversProcessor p; prepare (p);
+    p.newBeat (100);
+    const double st = 60.0 / 100 / 4;   // a 16th
+    juce::Random rnd (11);
+    const int bars = 36;
+    auto add = [&] (const char* n, Instrument i, bool dr, std::vector<NoteEvent> v, float gain, float pan, float space)
+    {
+        std::sort (v.begin(), v.end(), [] (auto& x, auto& y) { return x.start < y.start; });
+        const int t = p.addMidiTrack (n, i, dr); p.setTrackNotes (t, std::move (v));
+        auto& tr = *p.getSong()->tracks[(size_t) t]; tr.gain = gain; tr.pan = pan; tr.reverb = space;
+    };
+    auto put = [&] (std::vector<NoteEvent>& v, int bar, double step, double len, int note, float vel, double loose)
+    {
+        const double t = juce::jmax (0.0, (bar * 16 + step) * st + (rnd.nextDouble() * 2 - 1) * loose);
+        v.push_back ({ t, t + len * st * 0.95, note, juce::jlimit (0.1f, 1.0f, vel + 0.08f * (rnd.nextFloat() - 0.5f)) });
+    };
+    auto steps = [&] (std::vector<NoteEvent>& v, int bar, const char* s, int note, float vel)
+    {
+        for (int i = 0; s[i] != 0; ++i) if (s[i] != 46) put (v, bar, i, 1, note, s[i] == 88 ? vel : vel * 0.75f, 0.009);
+    };
+    const int roots[] = { 33, 29, 36, 40 };                                                  // Am F C Em
+    const int chords[4][3] = { { 57, 60, 64 }, { 57, 60, 65 }, { 55, 60, 64 }, { 55, 59, 64 } };
+    struct N { double step; double len; int note; };
+    const std::vector<N> tune[4] = { { { 0, 3, 76 }, { 3, 3, 72 }, { 6, 2, 74 }, { 8, 6, 76 } },
+                                     { { 0, 3, 77 }, { 3, 3, 76 }, { 6, 2, 72 }, { 8, 4, 69 }, { 12, 3, 72 } },
+                                     { { 0, 3, 79 }, { 3, 3, 76 }, { 6, 4, 72 }, { 11, 4, 74 } },
+                                     { { 0, 3, 74 }, { 3, 3, 71 }, { 6, 2, 71 }, { 8, 6, 67 } } };
+    std::vector<NoteEvent> drums, bass, pad, pluck, lead;
+    for (int b = 0; b < bars; ++b)
+    {
+        const bool intro = b < 4, rest = b >= 20 && b < 24, end = b == bars - 1, fill = b % 8 == 3 || b % 8 == 7;
+        const auto& c = chords[b % 4];
+        for (int n : c) put (pad, b, 0, 15.5, n, 0.6f, 0);
+        if (end) { put (drums, b, 0, 2, 36, 0.95f, 0); put (drums, b, 0, 4, 49, 0.8f, 0); put (bass, b, 0, 12, roots[b % 4], 0.9f, 0); continue; }
+        for (int i : { 0, 3, 6, 8, 11, 14 }) put (pluck, b, i, 2, c[(i * 5 + b) % 3] + 12, 0.7f, 0.022);
+        if (! intro && ! rest)
+        {
+            steps (drums, b, "X...X...X...X...", 36, 0.95f);
+            steps (drums, b, fill ? "...X..X....X..XX" : "...X..X....X..X.", 38, 0.85f);
+            steps (drums, b, "x.x.x.x.x.x.x.x.", 42, 0.6f);
+            if (b >= 12) steps (drums, b, "..x...x...x...x.", 82, 0.7f);
+            for (int i : { 0, 3, 6, 8, 11, 14 }) put (bass, b, i, i == 6 || i == 14 ? 2 : 3, roots[b % 4], 0.85f, 0.010);
+        }
+        else steps (drums, b, "x...x...x...x...", 42, 0.5f);
+        if (b % 8 == 4 && ! intro) put (drums, b, 0, 4, 49, 0.7f, 0);
+        if (b >= 8 && ! rest) for (auto& n : tune[b % 4]) put (lead, b, n.step, n.len, n.note, 0.8f, 0.024);
+    }
+    add ("Drums", Instrument::KitDembow, true, drums, 0.85f, 0, 0.04f); add ("Bass", Instrument::Bass808, false, bass, 0.62f, 0, 0);
+    add ("Pad", Instrument::Pad, false, pad, 0.34f, 0, 0.3f); add ("Pluck", Instrument::EdmPluck, false, pluck, 0.62f, 0.25f, 0.2f);
+    add ("Lead", Instrument::Lead, false, lead, 0.40f, -0.1f, 0.18f);
+    bool ok = false;
+    p.exportAudio (out, AlienCoversProcessor::ExportWhat::fullMix, [] (bool, juce::String) {});
+    while (p.exportState->running.load()) juce::Thread::sleep (20);
+    ok = out.existsAsFile();
+    std::cout << (ok ? "wrote " : "FAILED ") << out.getFullPathName() << std::endl;
+    p.getSong()->folder.deleteRecursively();   // the beat project this just created
+}
+
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
     if (argc < 3) return 2;
     const juce::String part (argv[1]);
     if (part == "truth") { writeTruth (juce::File (juce::String (argv[2])), argc > 3 ? instrumentFromName (argv[3], Instrument::DrumKit) : Instrument::DrumKit); return 0; }
+    if (part == "demosong") { writeDemoSong (juce::File (juce::String (argv[2]))); return 0; }
+    if (part == "render")   // every project in a folder to <name>.wav and <name>.drums.wav: songs of known tempo
+    {
+        for (auto& f : juce::File (juce::String (argv[2])).findChildFiles (juce::File::findDirectories, false))
+        {
+            AlienCoversProcessor q; prepare (q); juce::String e;
+            if (! q.loadSongFolder (f, e)) continue;
+            for (int drums = 0; drums < 2; ++drums)
+            {
+                if (drums) for (auto& t : q.getSong()->tracks) if (! t->isDrums) t->mute = true;
+                q.exportAudio (f.getSiblingFile (f.getFileName() + (drums ? ".drums.wav" : ".wav")), AlienCoversProcessor::ExportWhat::fullMix, [] (bool, juce::String) {});
+                while (q.exportState->running.load()) juce::Thread::sleep (10);
+            }
+        }
+        return 0;
+    }
     if (part == "styles")
     {
         testStyles (juce::File (juce::String (argv[2])));

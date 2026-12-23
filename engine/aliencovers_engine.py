@@ -180,6 +180,53 @@ MAJOR = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.
 MINOR = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
 
 
+def _pulse_fit(beats: np.ndarray, hits: np.ndarray) -> float:
+    """How well kick and snare hits agree with a beat grid, 0..2: the share on a beat plus the share on a 16th,
+    each corrected for what random hits would score."""
+    hits = hits[(hits > beats[0]) & (hits < beats[-1])]
+    if len(hits) < 16:
+        return 0.0
+    i = np.clip(np.searchsorted(beats, hits, side="right") - 1, 0, len(beats) - 2)
+    length = beats[i + 1] - beats[i]
+    pos, tol = (hits - beats[i]) / length, 0.03 / length
+    near = lambda x: np.abs(x - np.round(x))
+    on_beat = max(float(np.mean(near(pos + shift) < tol)) for shift in (0, 0.25, 0.5, 0.75))
+    # the grid may sit a little early or late as a whole
+    on_16th = max(float(np.mean(near((pos + s) * 4) / 4 < tol)) for s in (-0.04, 0, 0.04))
+    chance_beat, chance_16th = float(np.mean(2 * tol)), float(np.mean(np.minimum(0.95, 8 * tol)))
+    return max(0.0, (on_beat - chance_beat) / (1 - chance_beat)) + max(0.0, (on_16th - chance_16th) / (1 - chance_16th))
+
+
+def _steady_grid(bpm: float, beats: np.ndarray, hits: np.ndarray, duration: float) -> tuple[float, np.ndarray] | None:
+    """One exact tempo for the whole song, fitted to the kick and snare, or None when the band drifts.
+
+    A beat tracker can settle on the off-beat snares of a reggaeton; here the beat is the 16th that carries
+    the most kick and snare hits, and the grid also covers intros without drums."""
+    tempos = bpm * np.linspace(0.985, 1.015, 3001)
+    turns = np.array([np.abs(np.mean(np.exp(2j * np.pi * 4 * hits * b / 60))) for b in tempos])
+    best = float(tempos[int(np.argmax(turns))])
+    whole = round(best)
+    if abs(best / whole - 1) * np.ptp(hits) < 0.03 and np.abs(np.mean(np.exp(2j * np.pi * 4 * hits * whole / 60))) > turns.max() - 0.03:
+        best = float(whole)                       # nearly every produced song uses a whole number
+    beat = 60.0 / best
+    phase = np.angle(np.mean(np.exp(2j * np.pi * 4 * hits / beat))) / (2 * np.pi) * beat / 4
+    steps = (hits - phase) / (beat / 4)
+    if np.mean(np.abs(steps - np.round(steps)) * beat / 4 < 0.028) < 0.85 or np.ptp(hits) < 0.4 * duration:
+        return None
+    late = (steps - np.round(steps)) * beat / 4      # a band that drifts is late here and early there
+    for part in np.array_split(np.argsort(hits), 6):
+        if len(part) >= 8 and abs(float(np.median(late[part]))) > 0.015:
+            return None
+    which = np.round(steps).astype(int) % 4
+    share = np.bincount(which, minlength=4) / len(hits)
+    tracked = np.round((beats - phase) / (beat / 4)).astype(int) % 4
+    share += 0.12 * np.bincount(tracked, minlength=4) / max(1, len(beats))    # a near-tie goes to the tracker
+    first = (phase + int(np.argmax(share)) * beat / 4) % beat
+    if first > beat - 0.03:
+        first -= beat                             # the song starts right on a beat: keep that one
+    return best, np.maximum(0.0, np.arange(first, duration, beat))
+
+
 def analyse_tempo(audio_mono: np.ndarray, drums_mono: np.ndarray | None = None) -> tuple[float, np.ndarray]:
     """Tempo + beat times over the WHOLE song.
 
@@ -234,6 +281,39 @@ def analyse_tempo(audio_mono: np.ndarray, drums_mono: np.ndarray | None = None) 
         if r[0] < best[0] * 1.12 and abs(np.log2(r[1] / 110.0)) < abs(np.log2(best[1] / 110.0)) - 0.4:
             best = r
     bpm, beats = best[1], best[2]
+
+    # A 3-3-2 rhythm (reggaeton, dembow, pop) has a steady false pulse at 4/3 of the real tempo, and a shuffle
+    # one at 3/4 or 3/2. The kick and snare settle it: they sit on the real beats and on their 16ths.
+    if drums_mono is not None and rms_db(drums_mono) > -40:
+        hits = np.array([n[0] for n in transcribe_drums(np.stack([drums_mono, drums_mono])) if n[2] in (36, 38)])
+        if len(hits) >= 24:
+            def tracked(target):
+                """(fit, bpm, beats) of the grid at this tempo, or None if the song doesn't follow it."""
+                if not 60 <= target <= 200:
+                    return None
+                _, frames = librosa.beat.beat_track(onset_envelope=env, sr=SR, hop_length=hop, bpm=target, tightness=300)
+                times = librosa.frames_to_time(frames, sr=SR, hop_length=hop)
+                if len(times) < 8:
+                    return None
+                got = float(60.0 / np.mean(np.diff(times)))
+                return (_pulse_fit(times, hits), got, times) if abs(got / target - 1) < 0.03 else None
+
+            pick = (_pulse_fit(beats, hits), bpm, beats)
+            rivals = [r for r in (tracked(bpm * f) for f in (3 / 4, 4 / 3, 2 / 3, 3 / 2)) if r]
+            if bpm < 72:
+                rivals += [r for r in (tracked(bpm * 2),) if r]
+            if rivals and max(r[0] for r in rivals) > pick[0] + 0.3:
+                pick = max(rivals, key=lambda r: r[0])
+            # the same pulse at half or double speed: use the one people would write down
+            if pick[1] < 72 or pick[1] > 175:
+                octave = tracked(pick[1] * (2 if pick[1] < 72 else 0.5))
+                if octave and octave[0] > pick[0] - 0.45:
+                    pick = octave
+            best = pick
+            bpm, beats = best[1], best[2]
+            steady = _steady_grid(bpm, beats, hits, duration)
+            if steady:
+                return steady
     if not (40 <= bpm <= 240):
         bpm = 120.0
     return bpm, np.asarray(beats, dtype=float)
