@@ -84,12 +84,22 @@ static juce::String formatTime (double s)
 }
 
 // =============================================================================================
+void LookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& b, bool, bool)
+{
+    g.setFont (getTextButtonFont (b, b.getHeight()));
+    g.setColour (b.findColour (b.getToggleState() ? juce::TextButton::textColourOnId : juce::TextButton::textColourOffId).withMultipliedAlpha (b.isEnabled() ? 1.0f : 0.5f));
+    g.drawFittedText (b.getButtonText(), b.getLocalBounds().reduced (juce::jmin (6, b.getWidth() / 10), 2), juce::Justification::centred, b.getHeight() >= 36 ? 2 : 1, 0.7f);
+}
+
 LookAndFeel::LookAndFeel()
 {
    #if JUCE_WINDOWS
     // (fonts are resolved through the default look-and-feel, not this one)
     juce::LookAndFeel::getDefaultLookAndFeel().setDefaultSansSerifTypefaceName ("Segoe UI");
     setDefaultSansSerifTypefaceName ("Segoe UI");
+   #elif JUCE_MAC
+    juce::LookAndFeel::getDefaultLookAndFeel().setDefaultSansSerifTypefaceName ("Helvetica Neue");
+    setDefaultSansSerifTypefaceName ("Helvetica Neue");
    #endif
     setColour (juce::ScrollBar::thumbColourId, col::line.brighter (0.25f));
     setColour (juce::TextEditor::backgroundColourId, col::bg);
@@ -284,12 +294,12 @@ public:
         soloButton.setToggleState (t.solo.load(), juce::dontSendNotification);
         muteButton.onClick = [this] { track.mute = muteButton.getToggleState(); if (onChanged) onChanged(); };
         soloButton.onClick = [this] { track.solo = soloButton.getToggleState(); if (onChanged) onChanged(); };
-        setTooltip (t.isStem() ? "Separated from the original recording. Double-click its lane to see and tune it; right-click for more."
-                  : t.isAudio ? "Audio track. Double-click its lane to record, tune or change the voice; right-click for more."
-                              : "Right-click: change the sound (built-in, your sample, VST3), rename or delete. Drop an audio file here to use it as the sound.");
-        muteButton.setTooltip ("Mute");
-        soloButton.setTooltip ("Solo: hear only this track");
-        volume.setTooltip ("Volume");
+        setTooltip (t.isStem() ? TRANS ("Separated from the original recording. Double-click its lane to see and tune it; right-click for more.")
+                  : t.isAudio ? TRANS ("Audio track. Double-click its lane to record, tune or change the voice; right-click for more.")
+                              : TRANS ("Right-click: change the sound (built-in, your sample, VST3), rename or delete. Drop an audio file here to use it as the sound."));
+        muteButton.setTooltip (TRANS ("Mute"));
+        soloButton.setTooltip (TRANS ("Solo: hear only this track"));
+        volume.setTooltip (TRANS ("Volume"));
 
         volume.setSliderStyle (juce::Slider::LinearHorizontal);
         volume.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
@@ -322,23 +332,23 @@ public:
         auto text = getLocalBounds().reduced (12, 4).withTrimmedRight (74);
         g.setColour (col::text);
         g.setFont (ui::font (15.0f));
-        g.drawText (track.name, text.removeFromTop (text.getHeight() / 2), juce::Justification::bottomLeft);
+        g.drawText (lang::trackLabel (track.name), text.removeFromTop (text.getHeight() / 2), juce::Justification::bottomLeft);
         g.setColour (col::dim);
         g.setFont (juce::FontOptions (12.5f));
-        juce::String inst = instrumentNames()[track.instrument.load()];
+        juce::String inst = TRANS (instrumentNames()[track.instrument.load()]);
         if (track.instrumentPlugin != nullptr) inst = "VST: " + track.instrumentPlugin->name;
         else if (track.instrument.load() == (int) Instrument::Sampler)
-            inst = track.sample != nullptr ? track.sample->file.getFileNameWithoutExtension() : juce::String ("Sampler (empty)");
+            inst = track.sample != nullptr ? track.sample->file.getFileNameWithoutExtension() : juce::String (TRANS ("Sampler (empty)"));
         int fx = 0;
         for (auto& s : track.inserts) fx += s != nullptr ? 1 : 0;
-        juce::String what = juce::String ((int) track.notes.size()) + " notes";
+        juce::String what = trf ("%1 notes", (int) track.notes.size());
         if (track.isAudio)
         {
-            inst = track.isStem() ? juce::String ("Original audio") : track.clip == nullptr ? juce::String ("Audio track, empty")
-                 : track.voiceSource != nullptr ? juce::String ("AI voice") : juce::String ("Audio");
-            what = track.tunedClip != nullptr ? (track.useTuned.load() ? "tuned" : "tuning off") : "";
+            inst = track.isStem() ? juce::String (TRANS ("Original audio")) : track.clip == nullptr ? juce::String (TRANS ("Audio track, empty"))
+                 : track.voiceSource != nullptr ? juce::String (TRANS ("AI voice")) : juce::String (TRANS ("Audio"));
+            what = track.tunedClip != nullptr ? (track.useTuned.load() ? TRANS ("tuned") : TRANS ("tuning off")) : juce::String();
         }
-        else if (track.notes.empty()) what = "empty";
+        else if (track.notes.empty()) what = TRANS ("empty");
         if (what.isNotEmpty()) inst << ", " << what;
         g.drawText (inst + (fx > 0 ? ", " + juce::String (fx) + " FX" : juce::String()),
                     text, juce::Justification::topLeft);
@@ -387,9 +397,9 @@ public:
         zoomIn.onClick  = [this] { zoom (1.6, viewStart + viewLen * 0.5); };
         zoomOut.onClick = [this] { zoom (1.0 / 1.6, viewStart + viewLen * 0.5); };
         fitButton.onClick = [this] { fit(); };
-        zoomIn.setTooltip ("Zoom in (Ctrl + mouse wheel)");
-        zoomOut.setTooltip ("Zoom out (Ctrl + mouse wheel)");
-        fitButton.setTooltip ("Show the whole song");
+        zoomIn.setTooltip (TRANS ("Zoom in (Ctrl + mouse wheel)"));
+        zoomOut.setTooltip (TRANS ("Zoom out (Ctrl + mouse wheel)"));
+        fitButton.setTooltip (TRANS ("Show the whole song"));
         for (auto* s : { &hbar, &vbar }) { s->setAutoHide (true); s->addListener (this); addAndMakeVisible (s); }
     }
 
@@ -668,7 +678,7 @@ private:
             {
                 g.setColour (col::dim);
                 g.setFont (juce::FontOptions (13.0f));
-                g.drawText ("Empty: press REC and play, or double-click to draw notes", lane.reduced (10, 0), juce::Justification::centredLeft);
+                g.drawText (TRANS ("Empty: press REC and play, or double-click to draw notes"), lane.reduced (10, 0), juce::Justification::centredLeft);
                 continue;
             }
 
@@ -694,7 +704,7 @@ private:
         {
             g.setColour (col::dim);
             g.setFont (juce::FontOptions (13.0f));
-            g.drawText ("Empty: double-click to record or import audio", lane.reduced (10, 0), juce::Justification::centredLeft);
+            g.drawText (TRANS ("Empty: double-click to record or import audio"), lane.reduced (10, 0), juce::Justification::centredLeft);
             return;
         }
         const auto& pk = clip->peaks();
@@ -728,7 +738,7 @@ private:
     std::shared_ptr<Song> song;
     juce::Component headerHolder;
     juce::OwnedArray<TrackHeader> headers;
-    juce::TextButton zoomOut { "-" }, zoomIn { "+" }, fitButton { "FIT" };
+    juce::TextButton zoomOut { "-" }, zoomIn { "+" }, fitButton { TRANS ("FIT") };
     juce::ScrollBar hbar { false }, vbar { true };
     juce::Image cache;
     static constexpr int rulerH = 38, headerW = 254, barH = 12;
@@ -760,14 +770,14 @@ public:
         addAndMakeVisible (keyboard);
         quantize.setToggleState (proc.quantizeRecording.load(), juce::dontSendNotification);
         quantize.onClick = [this] { proc.quantizeRecording = quantize.getToggleState(); };
-        quantize.setTooltip ("Snap what you record to 1/16 of the beat");
+        quantize.setTooltip (TRANS ("Snap what you record to 1/16 of the beat"));
         addAndMakeVisible (quantize);
         for (auto* b : { &down, &up }) addAndMakeVisible (b);
         down.onClick = [this] { setOctave (octave - 1); };
         up.onClick = [this] { setOctave (octave + 1); };
         hint.setFont (juce::FontOptions (13.0f));
         hint.setColour (juce::Label::textColourId, col::dim);
-        hint.setText ("Keys A-K play the white notes, W E T Y U the black ones. Press REC to record onto the selected track.", juce::dontSendNotification);
+        hint.setText (TRANS ("Keys A-K play the white notes, W E T Y U the black ones. Press REC to record onto the selected track."), juce::dontSendNotification);
         hint.setMinimumHorizontalScale (0.8f);
         addAndMakeVisible (hint);
     }
@@ -803,8 +813,8 @@ private:
     AlienCoversProcessor& proc;
     juce::MidiKeyboardState state;
     juce::MidiKeyboardComponent keyboard;
-    juce::ToggleButton quantize { "Quantize rec" };
-    juce::TextButton down { "OCT -" }, up { "OCT +" };
+    juce::ToggleButton quantize { TRANS ("Quantize rec") };
+    juce::TextButton down { TRANS ("OCT -") }, up { "OCT +" };
     juce::Label hint;
     int octave = 5;
 };
@@ -821,7 +831,7 @@ public:
         quantize.onClick = [this] { proc.quantizeRecording = quantize.getToggleState(); };
         addAndMakeVisible (quantize);
 
-        kitBox.addItemList ({ "808 Kit", "Dembow Kit", "EDM Kit", "Drum Kit" }, 1);
+        kitBox.addItemList ({ TRANS ("808 Kit"), TRANS ("Dembow Kit"), TRANS ("EDM Kit"), TRANS ("Drum Kit") }, 1);
         kitBox.setSelectedId (4, juce::dontSendNotification);
         kitBox.onChange = [this] { applyKit(); };
         addAndMakeVisible (kitBox);
@@ -829,8 +839,8 @@ public:
         // genre loop presets
         for (auto& pr : genrePresets())
             presetBox.addItem (juce::String (pr.name) + "  (" + juce::String ((int) pr.bpm) + ")", presetBox.getNumItems() + 1);
-        presetBox.setTextWhenNothingSelected ("Loop preset...");
-        barsBox.addItemList ({ "1 bar", "2 bars", "4 bars", "8 bars" }, 1);
+        presetBox.setTextWhenNothingSelected (TRANS ("Loop preset..."));
+        barsBox.addItemList ({ TRANS ("1 bar"), TRANS ("2 bars"), TRANS ("4 bars"), TRANS ("8 bars") }, 1);
         barsBox.setSelectedId (3, juce::dontSendNotification);
         withBass.setToggleState (true, juce::dontSendNotification);
         loadButton.setColour (juce::TextButton::buttonColourId, col::accent.withAlpha (0.2f));
@@ -926,16 +936,16 @@ public:
     {
         const auto& p = layout()[i];
         juce::PopupMenu m;
-        m.addSectionHeader (juce::String (p.label) + " pad");
-        m.addItem ("Load sample...", [this, i]
+        m.addSectionHeader (trf ("%1 pad", p.label));
+        m.addItem (TRANS ("Load sample..."), [this, i]
         {
-            chooser = std::make_unique<juce::FileChooser> ("Sample for the " + juce::String (layout()[i].label) + " pad",
+            chooser = std::make_unique<juce::FileChooser> (trf ("Sample for the %1 pad", layout()[i].label),
                                                            juce::File::getSpecialLocation (juce::File::userMusicDirectory),
                                                            "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3");
             chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
                                   [this, i] (const juce::FileChooser& fc) { if (fc.getResult().existsAsFile()) loadSample (i, fc.getResult()); });
         });
-        m.addItem ("Use kit sound (clear sample)", proc.getPadSample (p.note) != nullptr, false,
+        m.addItem (TRANS ("Use kit sound (clear sample)"), proc.getPadSample (p.note) != nullptr, false,
                    [this, i] { proc.clearPadSample (layout()[i].note); repaint(); });
         m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
     }
@@ -1045,9 +1055,9 @@ private:
 
     AlienCoversProcessor& proc;
     juce::Rectangle<int> padArea;
-    juce::ToggleButton quantize { "Quantize rec (1/16)" }, withBass { "+ Bass" };
+    juce::ToggleButton quantize { TRANS ("Quantize rec (1/16)") }, withBass { TRANS ("+ Bass") };
     juce::ComboBox kitBox, presetBox, barsBox;
-    juce::TextButton loadButton { "LOAD LOOP" };
+    juce::TextButton loadButton { TRANS ("LOAD LOOP") };
     std::unique_ptr<juce::FileChooser> chooser;
     double hitTime[16] {};
     bool keyDown[16] {};
@@ -1112,7 +1122,7 @@ public:
         for (int k = 0; k < numInserts; ++k)
         {
             slots[k].onSlot = [this, k] (bool popup) { slotClicked (k, popup); };
-            slots[k].setTooltip ("Insert " + juce::String (k + 1) + ": click to add a VST3 effect or open it, right-click for options");
+            slots[k].setTooltip (trf ("Insert %1: click to add a VST3 effect or open it, right-click for options", k + 1));
             addAndMakeVisible (slots[k]);
         }
 
@@ -1128,10 +1138,10 @@ public:
         {
             masterAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (proc.params, "master", fader);
             limiterButton.setClickingTogglesState (true);
-            limiterButton.setTooltip ("Brick-wall limiter at -0.3 dB on the master (exports too)");
+            limiterButton.setTooltip (TRANS ("Brick-wall limiter at -0.3 dB on the master (exports too)"));
             limiterButton.onClick = [this] { song->masterLimiter = limiterButton.getToggleState(); editor.mixerChanged(); };
             addAndMakeVisible (limiterButton);
-            outButton.setTooltip ("Where the sound goes. Click to choose speakers, microphone and MIDI keyboard");
+            outButton.setTooltip (TRANS ("Where the sound goes. Click to choose speakers, microphone and MIDI keyboard"));
             outButton.onClick = [this] { editor.showAudioMenu (outButton); };
             addChildComponent (outButton);
             outButton.setVisible (proc.wrapperType == juce::AudioProcessor::wrapperType_Standalone);
@@ -1140,12 +1150,12 @@ public:
         {
             auto& t = track();
             instButton.onClick = [this] { editor.selectTrack (index); editor.showTrackMenu (index); };
-            instButton.setTooltip ("Instrument: built-in synth, Sampler or a VST3 instrument");
+            instButton.setTooltip (TRANS ("Instrument: built-in synth, Sampler or a VST3 instrument"));
             addAndMakeVisible (instButton);
 
             fader.onValueChange = [this] { track().gain = (float) fader.getValue(); editor.mixerChanged(); };
 
-            scBox.setTooltip ("Sidechain: duck this track (and feed VST sidechain inputs) from another track, e.g. the kick");
+            scBox.setTooltip (TRANS ("Sidechain: duck this track (and feed VST sidechain inputs) from another track, e.g. the kick"));
             scBox.onChange = [this]
             {
                 track().sidechainSource = scBox.getSelectedId() - 2;
@@ -1170,9 +1180,9 @@ public:
                 s.onValueChange = [this, &s, write] { write (s.getValue()); editor.mixerChanged(); };
                 addAndMakeVisible (s);
             };
-            setupMini (duck, 0, 1, "Duck amount (sidechain)", [this] (double v) { track().sidechainAmount = (float) v; });
-            setupMini (send, 0, 1, "Reverb send", [this] (double v) { track().reverb = (float) v; });
-            setupMini (pan, -1, 1, "Pan", [this] (double v) { track().pan = (float) v; });
+            setupMini (duck, 0, 1, TRANS ("Duck amount (sidechain)"), [this] (double v) { track().sidechainAmount = (float) v; });
+            setupMini (send, 0, 1, TRANS ("Reverb send"), [this] (double v) { track().reverb = (float) v; });
+            setupMini (pan, -1, 1, TRANS ("Pan"), [this] (double v) { track().pan = (float) v; });
             pan.setDoubleClickReturnValue (true, 0.0);
 
             for (auto* b : { &muteButton, &soloButton })
@@ -1200,7 +1210,7 @@ public:
         {
             auto* s = proc.getInsert (index, k);
             const bool filled = s != nullptr && s->instance != nullptr;
-            slots[k].setButtonText (filled ? s->name : "+ insert");
+            slots[k].setButtonText (filled ? s->name : TRANS ("+ insert"));
             slots[k].setColour (juce::TextButton::textColourOffId, ! filled ? col::dim : s->bypass.load() ? col::dim.darker (0.3f) : col::text);
             slots[k].setColour (juce::TextButton::buttonColourId, filled && ! s->bypass.load() ? col::accent2.withAlpha (0.28f) : col::panel2);
         }
@@ -1213,8 +1223,8 @@ public:
 
         auto& t = track();
         const bool vst = t.instrumentPlugin != nullptr && t.instrumentPlugin->instance != nullptr;
-        instButton.setButtonText (t.isStem() ? juce::String ("Original audio") : t.isAudio ? juce::String ("Audio")
-                                             : vst ? "VST: " + t.instrumentPlugin->name : instrumentNames()[t.instrument.load()]);
+        instButton.setButtonText (t.isStem() ? juce::String (TRANS ("Original audio")) : t.isAudio ? juce::String (TRANS ("Audio"))
+                                             : vst ? "VST: " + t.instrumentPlugin->name : TRANS (instrumentNames()[t.instrument.load()]));
         instButton.setColour (juce::TextButton::buttonColourId, vst ? col::accent2.withAlpha (0.28f) : col::panel2);
 
         if (! fader.isMouseButtonDown()) fader.setValue (t.gain.load(), juce::dontSendNotification);
@@ -1227,9 +1237,9 @@ public:
         if (scBox.getNumItems() != (int) song->tracks.size())
         {
             scBox.clear (juce::dontSendNotification);
-            scBox.addItem ("Duck: off", 1);
+            scBox.addItem (TRANS ("Duck: off"), 1);
             for (int j = 0; j < (int) song->tracks.size(); ++j)
-                if (j != index) scBox.addItem (song->tracks[(size_t) j]->name, j + 2);
+                if (j != index) scBox.addItem (lang::trackLabel (song->tracks[(size_t) j]->name), j + 2);
         }
         if (! scBox.isPopupActive()) scBox.setSelectedId (t.sidechainSource.load() + 2, juce::dontSendNotification);
         if (getHeight() > 0) resized();   // a plugin may have been added to a hidden slot
@@ -1238,7 +1248,7 @@ public:
     void showOutput()
     {
         const auto o = standalone::output();
-        outButton.setButtonText (o.ok ? "OUT: " + o.name : juce::String ("NO OUTPUT"));
+        outButton.setButtonText (o.ok ? trf ("OUT: %1", o.name) : juce::String (TRANS ("NO OUTPUT")));
         outButton.setColour (juce::TextButton::buttonColourId, o.ok ? col::panel2 : col::warn.withAlpha (0.5f));
     }
 
@@ -1270,7 +1280,7 @@ public:
 
         g.setColour (col::text);
         g.setFont (ui::font (13.0f));
-        g.drawFittedText (master ? juce::String ("MASTER") : track().name, nameArea, juce::Justification::centred, 1, 0.7f);
+        g.drawFittedText (master ? juce::String (TRANS ("MASTER")) : lang::trackLabel (track().name), nameArea, juce::Justification::centred, 1, 0.7f);
 
         meter.paint (g, meterArea.toFloat());
         const float gain = master ? proc.params.getRawParameterValue ("master")->load() : track().gain.load();
@@ -1289,7 +1299,7 @@ public:
             g.setFont (ui::font (9.0f));
             auto lab = knobLabels;
             const int w = lab.getWidth() / 3;
-            for (auto* txt : { "DUCK", "SEND", "PAN" }) g.drawText (txt, lab.removeFromLeft (w), juce::Justification::centred);
+            for (auto& txt : { TRANS ("DUCK"), TRANS ("SEND"), TRANS ("PAN") }) g.drawText (txt, lab.removeFromLeft (w), juce::Justification::centred);
         }
     }
 
@@ -1356,7 +1366,7 @@ private:
     juce::String title (int k) const
     {
         auto* s = proc.getInsert (index, k);
-        return (index < 0 ? juce::String ("Master") : track().name) + " - " + (s != nullptr ? s->name : juce::String());
+        return (index < 0 ? juce::String (TRANS ("Master")) : lang::trackLabel (track().name)) + " - " + (s != nullptr ? s->name : juce::String());
     }
 
     void slotClicked (int k, bool popup)
@@ -1378,11 +1388,11 @@ private:
 
         juce::PopupMenu m;
         m.addSectionHeader (s->name);
-        m.addItem ("Open editor", [this, k] { if (auto* p = proc.getInsert (index, k)) proc.pluginHost.showEditor (*p->instance, title (k)); });
-        m.addItem ("Bypass", true, s->bypass.load(), [this, k] { if (auto* p = proc.getInsert (index, k)) { p->bypass = ! p->bypass.load(); editor.mixerChanged(); } });
-        m.addItem ("Replace...", add);
+        m.addItem (TRANS ("Open editor"), [this, k] { if (auto* p = proc.getInsert (index, k)) proc.pluginHost.showEditor (*p->instance, title (k)); });
+        m.addItem (TRANS ("Bypass"), true, s->bypass.load(), [this, k] { if (auto* p = proc.getInsert (index, k)) { p->bypass = ! p->bypass.load(); editor.mixerChanged(); } });
+        m.addItem (TRANS ("Replace..."), add);
         m.addSeparator();
-        m.addItem ("Remove", [this, k] { proc.removeInsertPlugin (index, k); editor.mixerChanged(); });
+        m.addItem (TRANS ("Remove"), [this, k] { proc.removeInsertPlugin (index, k); editor.mixerChanged(); });
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&slots[k]));
     }
 
@@ -1391,7 +1401,7 @@ private:
     std::shared_ptr<Song> song;
     int index;
     SlotButton slots[numInserts];
-    juce::TextButton instButton, limiterButton { "LIMITER" }, outButton, muteButton { "M" }, soloButton { "S" };
+    juce::TextButton instButton, limiterButton { TRANS ("LIMITER") }, outButton, muteButton { "M" }, soloButton { "S" };
     juce::ComboBox scBox;
     juce::Slider fader, duck, send, pan;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> masterAtt;
@@ -1485,11 +1495,11 @@ public:
         amount.setTextBoxStyle (juce::Slider::TextBoxRight, false, 54, 24);
         amount.setRange (0, 100, 1);
         amount.setTextValueSuffix ("%");
-        amount.setName ("Quantize strength");
+        amount.setName (TRANS ("Quantize strength"));
         amount.setColour (juce::Slider::trackColourId, col::accent);
         amount.onValueChange = [this] { apply(); };
-        grid.addItemList ({ "Song's own grid", "1/4 notes", "1/8 notes", "1/8 triplets", "1/16 notes", "1/16 triplets", "1/32 notes" }, 1);
-        grid.setTooltip ("The lines notes move to");
+        grid.addItemList ({ TRANS ("Song's own grid"), TRANS ("1/4 notes"), TRANS ("1/8 notes"), TRANS ("1/8 triplets"), TRANS ("1/16 notes"), TRANS ("1/16 triplets"), TRANS ("1/32 notes") }, 1);
+        grid.setTooltip (TRANS ("The lines notes move to"));
         grid.onChange = [this] { apply(); };
         for (auto* b : { &all, &one })
         {
@@ -1516,16 +1526,16 @@ public:
         track = trackIndex; a = from; b = to; own = songGrid;
         proc.beginQuantize();
         const bool fits = track >= 0 && track < (int) s->tracks.size() && ! s->tracks[(size_t) track]->isAudio;
-        one.setButtonText (fits ? s->tracks[(size_t) track]->name.toUpperCase() : juce::String ("ONE TRACK"));
+        one.setButtonText (fits ? lang::trackLabel (s->tracks[(size_t) track]->name).toUpperCase() : juce::String (TRANS ("ONE TRACK")));
         one.setEnabled (fits);
         all.setToggleState (true, juce::dontSendNotification);
         grid.setSelectedId (1, juce::dontSendNotification);
         amount.setValue (s->quantize * 100.0, juce::dontSendNotification);
         bool stems = false;
         for (auto& t : s->tracks) stems |= t->isStem();
-        note.setText (stems && s->beats.size() < 4 ? "Split by an older version: use FILE > Redo the MIDI for better timing."
-                      : range ? "Selected range. 0% is as played, 100% is on the beat."
-                              : "Press PLAY and drag. 0% is as played, 100% is on the beat.", juce::dontSendNotification);
+        note.setText (stems && s->beats.size() < 4 ? TRANS ("Split by an older version: use FILE > Redo the MIDI for better timing.")
+                      : range ? TRANS ("Selected range. 0% is as played, 100% is on the beat.")
+                              : TRANS ("Press PLAY and drag. 0% is as played, 100% is on the beat."), juce::dontSendNotification);
         song = proc.songVersion.load();
         edit = proc.editVersion.load();
         setVisible (true);
@@ -1553,7 +1563,7 @@ public:
         g.setColour (col::panel.withAlpha (0.98f)); ui::fillLeaf (g, r, 12.0f);
         g.setGradientFill (ui::ring (r, 0.9f)); ui::drawLeaf (g, r, 12.0f, 1.5f);
         g.setColour (col::text); g.setFont (ui::font (14.0f));
-        g.drawText ("QUANTIZE", 16, 10, 120, 22, juce::Justification::centredLeft);
+        g.drawText (TRANS ("QUANTIZE"), 16, 10, 120, 22, juce::Justification::centredLeft);
     }
 
     void resized() override
@@ -1589,7 +1599,7 @@ private:
     float& lastStrength;
     juce::Slider amount;
     juce::ComboBox grid;
-    juce::TextButton all { "ALL TRACKS" }, one, cancel { "CANCEL" }, done { "DONE" };
+    juce::TextButton all { TRANS ("ALL TRACKS") }, one, cancel { TRANS ("CANCEL") }, done { TRANS ("DONE") };
     juce::Label note;
     int track = -1, song = 0, edit = 0;
     double a = 0, b = 0, own = 0.25;
@@ -1619,20 +1629,23 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
     addChildComponent (*keysView);
 
     // --- header ---
-    for (auto* b : { &fileButton, &helpButton }) addAndMakeVisible (b);
+    for (auto* b : { &fileButton, &helpButton, &langButton }) addAndMakeVisible (b);
+    langButton.setButtonText (lang::current().toUpperCase());
+    langButton.setTooltip ("Language / Idioma / Langue");
+    langButton.onClick = [this] { languageMenu().showMenuAsync (juce::PopupMenu::Options().withTargetComponent (langButton)); };
     addChildComponent (audioButton);
     audioButton.setVisible (proc.wrapperType == juce::AudioProcessor::wrapperType_Standalone);   // in a DAW, the DAW does this
     audioButton.onClick = [this] { showAudioMenu (audioButton); };
-    audioButton.setTooltip ("Choose your speakers, microphone and MIDI keyboard, or play a test sound");
+    audioButton.setTooltip (TRANS ("Choose your speakers, microphone and MIDI keyboard, or play a test sound"));
     fileButton.onClick = [this] { showFileMenu(); };
-    fileButton.setTooltip ("New song, new beat, open, save");
+    fileButton.setTooltip (TRANS ("New song, new beat, open, save"));
     helpButton.onClick = [this] { showHelp (true); };
-    helpButton.setTooltip ("How everything works, and all shortcuts (F1)");
+    helpButton.setTooltip (TRANS ("How everything works, and all shortcuts (F1)"));
     restyleButton.onClick = [this] { showRestyleDialog(); };
-    restyleButton.setTooltip ("Rebuild this song in one of 16 styles: same melody, chords and form, new tempo and new parts");
+    restyleButton.setTooltip (TRANS ("Rebuild this song in one of 16 styles: same melody, chords and form, new tempo and new parts"));
     addChildComponent (restyleButton);
     addTrackButton.onClick = [this] { showAddTrackMenu(); };
-    addTrackButton.setTooltip ("Add an instrument, drum, vocal or audio track");
+    addTrackButton.setTooltip (TRANS ("Add an instrument, drum, vocal or audio track"));
     addTrackButton.setColour (juce::TextButton::buttonColourId, col::accent.withAlpha (0.2f));
     addChildComponent (addTrackButton);
     for (auto* b : { &arrangeTab, &editTab, &mixerTab, &tempoButton })
@@ -1647,14 +1660,14 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
     mixerTab.onClick    = [this] { showTempo (false); showView (1); };
     editTab.onClick     = [this] { showTempo (false); showView (2); };
     tempoButton.onClick = [this] { showTempo (! tempoMode); };
-    arrangeTab.setTooltip ("All tracks over time (Tab)");
-    mixerTab.setTooltip ("Levels, VST3 effects, sidechain and master (Tab)");
-    editTab.setTooltip ("Piano roll for the selected track: notes, chords, vocal tuning and AI voice (Tab)");
-    tempoButton.setTooltip ("Change the BPM or key of whole audio files, without splitting them (Ctrl+T)");
+    arrangeTab.setTooltip (TRANS ("All tracks over time (Tab)"));
+    mixerTab.setTooltip (TRANS ("Levels, VST3 effects, sidechain and master (Tab)"));
+    editTab.setTooltip (TRANS ("Piano roll for the selected track: notes, chords, vocal tuning and AI voice (Tab)"));
+    tempoButton.setTooltip (TRANS ("Change the BPM or key of whole audio files, without splitting them (Ctrl+T)"));
     roll = std::make_unique<PianoRollView> (*this, proc);
     addChildComponent (*roll);
-    hearMidi.setTooltip ("Hear the MIDI version, played by your instruments");
-    hearStems.setTooltip ("Hear the stems split from the original recording");
+    hearMidi.setTooltip (TRANS ("Hear the MIDI version, played by your instruments"));
+    hearStems.setTooltip (TRANS ("Hear the stems split from the original recording"));
     for (auto* b : { &hearMidi, &hearStems })
     {
         b->setColour (juce::TextButton::buttonOnColourId, col::accent2);
@@ -1664,9 +1677,9 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
     hearStems.onClick = [this] { proc.setStemsAudible (true); mixerChanged(); };
 
     // --- start screen ---
-    chooseButton = std::make_unique<CardButton> ("Choose a song", "Split it into stems and turn every part into editable MIDI.");
-    startBeatButton = std::make_unique<CardButton> ("Start from scratch", "Drum pads, genre loops, instruments and recording.");
-    startTempoButton = std::make_unique<CardButton> ("Change tempo or key", "Detect a file's BPM and key, change them, export.");
+    chooseButton = std::make_unique<CardButton> (TRANS ("Choose a song"), TRANS ("Split it into stems and turn every part into editable MIDI."));
+    startBeatButton = std::make_unique<CardButton> (TRANS ("Start from scratch"), TRANS ("Drum pads, genre loops, instruments and recording."));
+    startTempoButton = std::make_unique<CardButton> (TRANS ("Change tempo or key"), TRANS ("Detect a file's BPM and key, change them, export."));
     chooseButton->primary = true;
     chooseButton->onClick = [this] { chooseSongFile(); };
     startBeatButton->onClick = [this] { proc.newBeat (100.0); showPads (true); };
@@ -1682,16 +1695,16 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
         addChildComponent (b);
     }
 
-    qualityBox.addItemList ({ "Best - 6 stems (drums, bass, piano, guitar, other, vocals)", "Fast - 4 stems (drums, bass, other, vocals)" }, 1);
+    qualityBox.addItemList ({ TRANS ("Best - 6 stems (drums, bass, piano, guitar, other, vocals)"), TRANS ("Fast - 4 stems (drums, bass, other, vocals)") }, 1);
     qualityBox.setSelectedId (1, juce::dontSendNotification);
     quantizeSlider.setSliderStyle (juce::Slider::LinearHorizontal);
     quantizeSlider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 110, 26);
     quantizeSlider.setRange (0, 100, 1);
     quantizeSlider.setColour (juce::Slider::trackColourId, col::accent);
-    quantizeSlider.textFromValueFunction = [] (double v) { return v < 0.5 ? juce::String ("0% as played") : v > 99.5 ? juce::String ("100% on beat") : juce::String (juce::roundToInt (v)) + "%"; };
+    quantizeSlider.textFromValueFunction = [] (double v) { return v < 0.5 ? juce::String (TRANS ("0% as played")) : v > 99.5 ? juce::String (TRANS ("100% on beat")) : juce::String (juce::roundToInt (v)) + "%"; };
     quantizeSlider.setValue (80, juce::dontSendNotification);
     quantizeSlider.updateText();
-    quantizeSlider.setTooltip ("How far notes move to the beat. You can change it later with QUANTIZE.");
+    quantizeSlider.setTooltip (TRANS ("How far notes move to the beat. You can change it later with QUANTIZE."));
     for (auto* l : { &qualityLabel, &quantizeLabel }) { l->setColour (juce::Label::textColourId, col::dim); l->setFont (ui::font (12.0f)); }
     statusLabel.setJustificationType (juce::Justification::centred);
     statusLabel.setColour (juce::Label::textColourId, col::text);
@@ -1701,12 +1714,12 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
         addChildComponent (c);
 
     // --- transport + edit tools ---
-    playButton  = std::make_unique<IconButton> ("Play", IconButton::play);
-    stopButton  = std::make_unique<IconButton> ("Stop", IconButton::stop);
-    recButton   = std::make_unique<IconButton> ("Record", IconButton::record);
-    loopButton  = std::make_unique<IconButton> ("Loop", IconButton::loop);
-    metroButton = std::make_unique<IconButton> ("Metronome", IconButton::metronome);
-    undoButton  = std::make_unique<IconButton> ("Undo", IconButton::undo);
+    playButton  = std::make_unique<IconButton> (TRANS ("Play"), IconButton::play);
+    stopButton  = std::make_unique<IconButton> (TRANS ("Stop"), IconButton::stop);
+    recButton   = std::make_unique<IconButton> (TRANS ("Record"), IconButton::record);
+    loopButton  = std::make_unique<IconButton> (TRANS ("Loop"), IconButton::loop);
+    metroButton = std::make_unique<IconButton> (TRANS ("Metronome"), IconButton::metronome);
+    undoButton  = std::make_unique<IconButton> (TRANS ("Undo"), IconButton::undo);
     playButton->prominent = true;
     recButton->onColour = col::warn;
     playButton->onClick = [this] { if (proc.isPlaying()) proc.stop(); else proc.play(); };
@@ -1719,11 +1732,11 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
         if (on) { proc.play(); if (panel == keysPanel) keysView->grab(); }
         else if (proc.isPlaying() && ! proc.loopEnabled.load()) proc.stop();
     };
-    playButton->setTooltip ("Play / pause (Space)");
-    stopButton->setTooltip ("Stop and return to the start (Enter)");
-    recButton->setTooltip ("Record what you play: MIDI keyboard or KEYS onto the selected track, PADS onto the pad tracks (Ctrl+Space)");
-    loopButton->setTooltip ("Loop the selected range (L)");
-    metroButton->setTooltip ("Metronome (K)");
+    playButton->setTooltip (TRANS ("Play / pause (Space)"));
+    stopButton->setTooltip (TRANS ("Stop and return to the start (Enter)"));
+    recButton->setTooltip (TRANS ("Record what you play: MIDI keyboard or KEYS onto the selected track, PADS onto the pad tracks (Ctrl+Space)"));
+    loopButton->setTooltip (TRANS ("Loop the selected range (L)"));
+    metroButton->setTooltip (TRANS ("Metronome (K)"));
     loopButton->setClickingTogglesState (true);
     loopButton->onClick = [this]
     {
@@ -1752,22 +1765,22 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
     };
     undoButton->onClick = [this]
     {
-        if (! proc.undo()) { hintLabel.setText ("Nothing to undo", juce::dontSendNotification); return; }
+        if (! proc.undo()) { hintLabel.setText (TRANS ("Nothing to undo"), juce::dontSendNotification); return; }
         shownSongVersion = proc.songVersion.load();   // tracks may be gone: rebuild before anything repaints
         shownEditVersion = proc.editVersion.load();
         rebuildForSong();
         resized();
     };
-    cutButton.setTooltip ("Remove the selected range from every track and close the gap (Ctrl+X)");
-    dupButton.setTooltip ("Repeat the selected range right after itself (Ctrl+D)");
-    clearButton.setTooltip ("Delete the selected track's notes in the range, or the whole track (Delete)");
-    quantButton.setTooltip ("Move notes to the beat, as much as you like (Ctrl+Q: selected track, same strength)");
-    undoButton->setTooltip ("Undo (Ctrl+Z)");
+    cutButton.setTooltip (TRANS ("Remove the selected range from every track and close the gap (Ctrl+X)"));
+    dupButton.setTooltip (TRANS ("Repeat the selected range right after itself (Ctrl+D)"));
+    clearButton.setTooltip (TRANS ("Delete the selected track's notes in the range, or the whole track (Delete)"));
+    quantButton.setTooltip (TRANS ("Move notes to the beat, as much as you like (Ctrl+Q: selected track, same strength)"));
+    undoButton->setTooltip (TRANS ("Undo (Ctrl+Z)"));
 
-    timeLabel.setFont (juce::FontOptions ("Consolas", 17.0f, juce::Font::bold));
+    timeLabel.setFont (juce::FontOptions (onMac ? "Menlo" : "Consolas", onMac ? 16.0f : 17.0f, juce::Font::bold));
     timeLabel.setJustificationType (juce::Justification::centred);
     timeLabel.setColour (juce::Label::backgroundColourId, col::bg);
-    timeLabel.setTooltip ("Bar and beat, and time");
+    timeLabel.setTooltip (TRANS ("Bar and beat, and time"));
     timeLabel.setColour (juce::Label::textColourId, col::accent);
     hintLabel.setFont (juce::FontOptions (13.0f));
     hintLabel.setMinimumHorizontalScale (0.75f);
@@ -1780,8 +1793,8 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
         addChildComponent (c);
     followAtt = std::make_unique<BA> (proc.params, "hostsync", followHost);
     midiSelAtt = std::make_unique<BA> (proc.params, "midisel", midiSelected);
-    followHost.setTooltip ("Play in time with your DAW's transport");
-    midiSelected.setTooltip ("On: MIDI from the DAW plays the selected track. Off: MIDI channel 1 plays track 1, channel 2 track 2, and so on.");
+    followHost.setTooltip (TRANS ("Play in time with your DAW's transport"));
+    midiSelected.setTooltip (TRANS ("On: MIDI from the DAW plays the selected track. Off: MIDI channel 1 plays track 1, channel 2 track 2, and so on."));
 
     // --- synth / pads tabs ---
     for (auto* b : { &synthTab, &keysTab, &padsTab })
@@ -1794,15 +1807,15 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
     synthTab.onClick = [this] { showPanel (soundPanel); };
     keysTab.onClick  = [this] { showPanel (keysPanel); };
     padsTab.onClick  = [this] { showPanel (padsPanel); };
-    synthTab.setTooltip ("The selected track's sound (I)");
-    keysTab.setTooltip ("Play the selected track from the screen or your computer keyboard (O)");
-    padsTab.setTooltip ("Drum pads and genre loops (P)");
+    synthTab.setTooltip (TRANS ("The selected track's sound (I)"));
+    keysTab.setTooltip (TRANS ("Play the selected track from the screen or your computer keyboard (O)"));
+    padsTab.setTooltip (TRANS ("Drum pads and genre loops (P)"));
 
     synthTitle.setFont (ui::font (13.0f));
     synthTitle.setMinimumHorizontalScale (0.6f);
-    instrumentBox.addItemList (instrumentNames(), 1);
+    for (auto& n : instrumentNames()) instrumentBox.addItem (TRANS (n), instrumentBox.getNumItems() + 1);
     instrumentBox.addSeparator();
-    instrumentBox.addItem ("VST3 instrument...", 900);
+    instrumentBox.addItem (TRANS ("VST3 instrument..."), 900);
     instrumentBox.onChange = [this]
     {
         const int id = instrumentBox.getSelectedId();
@@ -1818,7 +1831,7 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
                 if (! proc.setInstrumentPlugin (track, d, err)) { showMessage (err); return; }
                 if (auto sg = proc.getSong(); sg != nullptr && track < (int) sg->tracks.size())
                     if (auto& ip = sg->tracks[(size_t) track]->instrumentPlugin)
-                        proc.pluginHost.showEditor (*ip->instance, sg->tracks[(size_t) track]->name + " - " + ip->name);
+                        proc.pluginHost.showEditor (*ip->instance, lang::trackLabel (sg->tracks[(size_t) track]->name) + " - " + ip->name);
                 mixerChanged();
             });
             return;
@@ -1834,10 +1847,10 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
         if (s == nullptr || selectedTrack >= (int) s->tracks.size()) return;
         auto& t = *s->tracks[(size_t) selectedTrack];
         if (t.isAudio) openInEditor (selectedTrack);
-        else if (t.instrumentPlugin != nullptr) proc.pluginHost.showEditor (*t.instrumentPlugin->instance, t.name + " - " + t.instrumentPlugin->name);
+        else if (t.instrumentPlugin != nullptr) proc.pluginHost.showEditor (*t.instrumentPlugin->instance, lang::trackLabel (t.name) + " - " + t.instrumentPlugin->name);
         else chooseTrackSample (selectedTrack);
     };
-    instExtraButton.setTooltip ("Load a WAV/MP3 as this track's instrument (or drop one on the track)");
+    instExtraButton.setTooltip (TRANS ("Load a WAV/MP3 as this track's instrument (or drop one on the track)"));
     addChildComponent (synthTitle);
     addChildComponent (instrumentBox);
     addChildComponent (instExtraButton);
@@ -1885,7 +1898,7 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
         k->slider.valueFromTextFunction = [] (const juce::String& t) { return (double) juce::Decibels::decibelsToGain (t.getFloatValue()); };
         k->slider.setDoubleClickReturnValue (true, 0.8);
     }
-    panKnob.slider.textFromValueFunction = [] (double v) { const int p = juce::roundToInt (v * 100); return p == 0 ? juce::String ("Center") : juce::String (std::abs (p)) + (p < 0 ? " L" : " R"); };
+    panKnob.slider.textFromValueFunction = [] (double v) { const int p = juce::roundToInt (v * 100); return p == 0 ? juce::String (TRANS ("Center")) : juce::String (std::abs (p)) + (p < 0 ? " L" : " R"); };
     panKnob.slider.setDoubleClickReturnValue (true, 0.0);
     octaveKnob.slider.textFromValueFunction = [] (double v) { const int o = juce::roundToInt (v); return (o > 0 ? "+" : "") + juce::String (o); };
     // KEY shows the key you will hear; TEMPO shows real BPM. Both can be typed.
@@ -1924,15 +1937,15 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
     transposeKnob.slider.setDoubleClickReturnValue (true, 0.0);
     speedKnob.slider.setDoubleClickReturnValue (true, 1.0);
     speedKnob.slider.setSkewFactorFromMidPoint (1.0);
-    transposeKnob.setTooltips ("KEY: transpose everything except drums. Double-click the number to type a key or semitones; double-click the knob to reset.");
-    speedKnob.setTooltips ("TEMPO: stems and vocals keep their pitch. Double-click the number to type a BPM; double-click the knob to reset.");
-    masterKnob.setTooltips ("Output level");
-    referenceKnob.setTooltips ("Play the original song alongside, to compare. Never exported.");
-    guideKnob.setTooltips ("Play the original vocal quietly as a guide while you sing. Never exported.");
-    toneKnob.setTooltips ("Dark to bright");
-    attackKnob.setTooltips ("How fast notes start");
-    releaseKnob.setTooltips ("How long notes ring after they end");
-    reverbKnob.setTooltips ("Reverb amount");
+    transposeKnob.setTooltips (TRANS ("KEY: transpose everything except drums. Double-click the number to type a key or semitones; double-click the knob to reset."));
+    speedKnob.setTooltips (TRANS ("TEMPO: stems and vocals keep their pitch. Double-click the number to type a BPM; double-click the knob to reset."));
+    masterKnob.setTooltips (TRANS ("Output level"));
+    referenceKnob.setTooltips (TRANS ("Play the original song alongside, to compare. Never exported."));
+    guideKnob.setTooltips (TRANS ("Play the original vocal quietly as a guide while you sing. Never exported."));
+    toneKnob.setTooltips (TRANS ("Dark to bright"));
+    attackKnob.setTooltips (TRANS ("How fast notes start"));
+    releaseKnob.setTooltips (TRANS ("How long notes ring after they end"));
+    reverbKnob.setTooltips (TRANS ("Reverb amount"));
     for (auto* k : { &toneKnob, &attackKnob, &releaseKnob, &reverbKnob, &volumeKnob, &panKnob, &octaveKnob, &transposeKnob, &speedKnob, &masterKnob, &referenceKnob, &guideKnob })
         k->slider.updateText();
 
@@ -1941,12 +1954,12 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
     exportMixButton.setColour (juce::TextButton::textColourOffId, col::bg);
     exportMixButton.onClick   = [this] { exportSong (false); };
     exportStemsButton.onClick = [this] { showExportStemsMenu(); };
-    exportMixButton.setTooltip ("Save the whole mix as a WAV file (Ctrl+E)");
-    exportStemsButton.setTooltip ("Save one WAV per track, or the stems split from the original (Ctrl+Shift+E)");
-    exportMidiButton.setTooltip ("Save all parts as a MIDI file (Ctrl+M)");
-    dragMidiButton.setTooltip ("Drag this onto a track in your DAW");
+    exportMixButton.setTooltip (TRANS ("Save the whole mix as a WAV file (Ctrl+E)"));
+    exportStemsButton.setTooltip (TRANS ("Save one WAV per track, or the stems split from the original (Ctrl+Shift+E)"));
+    exportMidiButton.setTooltip (TRANS ("Save all parts as a MIDI file (Ctrl+M)"));
+    dragMidiButton.setTooltip (TRANS ("Drag this onto a track in your DAW"));
     exportMidiButton.onClick  = [this] { exportMidiFile(); };
-    dragMidiButton.onClick    = [this] { exportStatus.setText ("Press and drag DRAG MIDI onto a DAW track", juce::dontSendNotification); };
+    dragMidiButton.onClick    = [this] { exportStatus.setText (TRANS ("Press and drag DRAG MIDI onto a DAW track"), juce::dontSendNotification); };
     dragMidiButton.addMouseListener (this, false);
     exportStatus.setFont (juce::FontOptions (12.0f));
     exportStatus.setColour (juce::Label::textColourId, col::dim);
@@ -1960,12 +1973,7 @@ AlienCoversEditor::AlienCoversEditor (AlienCoversProcessor& p) : AudioProcessorE
     // or Space would re-click the last button.
     removeKeyboardFocusFromControls (*this);
 
-    setResizable (true, true);
-    setResizeLimits (1080, 700, 5120, 2880);
     setSize (1280, 820);
-    if (standalone::available())   // once the window around the editor exists
-        juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<AlienCoversEditor> (this)]
-                                         { if (safe != nullptr) standalone::polishWindow (*safe, 1080, 700); });
     startTimerHz (30);
     timerCallback();
 }
@@ -1988,6 +1996,62 @@ void AlienCoversEditor::removeKeyboardFocusFromControls (juce::Component& root)
 AlienCoversEditor::~AlienCoversEditor()
 {
     setLookAndFeel (nullptr);
+}
+
+// =============================================================================================
+EditorShell::EditorShell (AlienCoversProcessor& p) : AudioProcessorEditor (&p), proc (p)
+{
+    build();
+    setResizable (true, true);
+    setResizeLimits (1080, 700, 5120, 2880);
+    setSize (1280, 820);
+    if (standalone::available())   // once the window around the editor exists
+        juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<EditorShell> (this)]
+                                         { if (safe != nullptr) standalone::polishWindow (*safe, 1080, 700); });
+    startTimerHz (10);
+}
+
+void EditorShell::build()
+{
+    const auto view = editor != nullptr ? editor->viewState() : AlienCoversEditor::ViewState();
+    auto next = std::make_unique<AlienCoversEditor> (proc);
+    if (editor != nullptr) next->restore (view, *editor);
+    shown = lang::version();
+    editor = std::move (next);
+    addAndMakeVisible (*editor);
+    editor->toBack();
+    editor->setBounds (getLocalBounds());
+}
+
+void EditorShell::timerCallback()
+{
+    // every text is read when the editor is built, so a new language means a new editor (as soon as nothing is in the middle of happening)
+    if (shown != lang::version() && editor->canRebuild()) build();
+}
+
+AlienCoversEditor::ViewState AlienCoversEditor::viewState() const { return { selectedTrack, (int) panel, mixerVisible ? 1 : rollVisible ? 2 : 0, tempoMode }; }
+
+bool AlienCoversEditor::canRebuild() const
+{
+    return juce::Component::getNumCurrentlyModalComponents() == 0 && ! juce::ModifierKeys::currentModifiers.isAnyMouseButtonDown()
+        && ! proc.recording.load() && ! proc.takeRecording.load() && ! tempoView->isBusy();
+}
+
+void AlienCoversEditor::restore (const ViewState& v, AlienCoversEditor& old)
+{
+    if (old.quantPanel->isVisible()) old.quantPanel->close (true);
+    quantStrength = old.quantStrength;
+    tempoView->takeOver (*old.tempoView);
+    loopButton->setToggleState (old.loopButton->getToggleState(), juce::dontSendNotification);
+    metroButton->setToggleState (old.metroButton->getToggleState(), juce::dontSendNotification);
+    if (auto s = proc.getSong())
+    {
+        if (old.arrangement->hasSelection()) { arrangement->setSelection (old.arrangement->selStart, old.arrangement->selEnd); selectionChanged(); }
+        if (v.track < (int) s->tracks.size()) selectTrack (v.track);
+        showPanel ((Panel) v.panel);
+        showView (v.view);
+    }
+    if (v.tempo) showTempo (true);
 }
 
 // =============================================================================================
@@ -2041,19 +2105,19 @@ void AlienCoversEditor::paint (juce::Graphics& g)
             g.drawImage (logo, t.removeFromTop (128).withSizeKeepingCentre (128, 128).toFloat(), juce::RectanglePlacement::centred);
         g.setColour (col::text);
         g.setFont (ui::font (30.0f));
-        g.drawText (busy ? "Abducting your song..." : "Drop a song here", t.removeFromTop (48), juce::Justification::centred);
+        g.drawText (busy ? TRANS ("Abducting your song...") : TRANS ("Drop a song here"), t.removeFromTop (48), juce::Justification::centred);
         g.setColour (col::dim);
         g.setFont (juce::FontOptions (15.0f));
-        g.drawFittedText (busy ? "Splitting the stems and writing the MIDI. You can cancel at any time."
-                               : "MP3, WAV or FLAC. You get its tempo and key, separate stems, and a MIDI version of every part.",
+        g.drawFittedText (busy ? TRANS ("Splitting the stems and writing the MIDI. You can cancel at any time.")
+                               : TRANS ("MP3, WAV or FLAC. You get its tempo and key, separate stems, and a MIDI version of every part."),
                           t.removeFromTop (40), juce::Justification::centredTop, 2);
 
-        section (sideArea, "RECENT PROJECTS");
+        section (sideArea, TRANS ("RECENT PROJECTS"));
         if (recents.isEmpty())
         {
             g.setColour (col::dim);
             g.setFont (juce::FontOptions (14.0f));
-            g.drawFittedText ("Your songs and beats will appear here.", sideArea.reduced (14, 36).removeFromTop (40), juce::Justification::topLeft, 2);
+            g.drawFittedText (TRANS ("Your songs and beats will appear here."), sideArea.reduced (14, 36).removeFromTop (40), juce::Justification::topLeft, 2);
         }
         auto foot = sideArea.reduced (14, 12).removeFromBottom (engineReady ? 44 : 128);
         g.setColour (col::line);
@@ -2065,12 +2129,12 @@ void AlienCoversEditor::paint (juce::Graphics& g)
         head.removeFromLeft (8);
         g.setColour (col::text);
         g.setFont (ui::font (14.0f));
-        g.drawText (engineReady ? "AI engine installed" : "AI engine not installed", head, juce::Justification::centredLeft);
+        g.drawText (engineReady ? TRANS ("AI engine installed") : TRANS ("AI engine not installed"), head, juce::Justification::centredLeft);
         if (! engineReady)
         {
             g.setColour (col::dim);
             g.setFont (juce::FontOptions (13.0f));
-            g.drawFittedText ("Needed once to split songs. Downloads about 1 GB (3.5 GB with an NVIDIA card).",
+            g.drawFittedText (onMac ? TRANS ("Needed once to split songs. Downloads about 1 GB.") : TRANS ("Needed once to split songs. Downloads about 1 GB (3.5 GB with an NVIDIA card)."),
                               foot.removeFromTop (40), juce::Justification::topLeft, 2);
         }
         return;
@@ -2084,7 +2148,7 @@ void AlienCoversEditor::paint (juce::Graphics& g)
         const double speed = proc.params.getRawParameterValue ("speed")->load();
         const int st = juce::roundToInt (proc.params.getRawParameterValue ("transpose")->load());
         juce::StringArray chips { juce::String (s->bpm * speed, 1) + " BPM" };
-        if (const auto k = tempo::parseKey (s->key); k.valid()) chips.add (tempo::transposed (k, st).name());
+        if (const auto k = tempo::parseKey (s->key); k.valid()) chips.add (lang::keyLabel (tempo::transposed (k, st).name()));
         int chipsW = 0;
         for (auto& c : chips) chipsW += juce::GlyphArrangement::getStringWidthInt (chipFont, c) + 28;
         const int tw = juce::jmin (juce::GlyphArrangement::getStringWidthInt (titleFont, s->title) + 12, juce::jmax (60, r.getWidth() - chipsW));
@@ -2106,11 +2170,17 @@ void AlienCoversEditor::paint (juce::Graphics& g)
     {
         g.setColour (col::dim);
         g.setFont (ui::font (12.0f));
-        g.drawText ("HEAR", hearArea.withWidth (42), juce::Justification::centredLeft);
+        g.drawText (TRANS ("HEAR"), hearArea.withTrimmedRight (144), juce::Justification::centredLeft);
     }
     section (synthArea, "");
-    section (masterArea, "PERFORMANCE");
-    section (exportArea, "EXPORT");
+    section (masterArea, TRANS ("PERFORMANCE"));
+    section (exportArea, TRANS ("EXPORT"));
+}
+
+// Translated texts can be longer: a button gets at least the width it needs.
+static int widthFor (juce::TextButton& b, int usual)
+{
+    return juce::jmax (usual, juce::GlyphArrangement::getStringWidthInt (juce::Font (ui::font (14.0f)), b.getButtonText()) + 16);
 }
 
 void AlienCoversEditor::resized()
@@ -2123,16 +2193,18 @@ void AlienCoversEditor::resized()
     const bool hasSong = proc.getSong() != nullptr && ! proc.engineBusy.load();
     if (hasSong)
     {
-        arrangeTab.setBounds (header.removeFromLeft (98));
-        mixerTab.setBounds (header.removeFromLeft (84));
-        editTab.setBounds (header.removeFromLeft (84));
+        arrangeTab.setBounds (header.removeFromLeft (widthFor (arrangeTab, 98)));
+        mixerTab.setBounds (header.removeFromLeft (widthFor (mixerTab, 84)));
+        editTab.setBounds (header.removeFromLeft (widthFor (editTab, 84)));
         header.removeFromLeft (10);
     }
-    tempoButton.setBounds (header.removeFromLeft (128));
-    helpButton.setBounds (header.removeFromRight (74));
+    tempoButton.setBounds (header.removeFromLeft (widthFor (tempoButton, 128)));
+    langButton.setBounds (header.removeFromRight (42));
     header.removeFromRight (6);
-    if (audioButton.isVisible()) { audioButton.setBounds (header.removeFromRight (84)); header.removeFromRight (6); }
-    fileButton.setBounds (header.removeFromRight (74));
+    helpButton.setBounds (header.removeFromRight (widthFor (helpButton, 74)));
+    header.removeFromRight (6);
+    if (audioButton.isVisible()) { audioButton.setBounds (header.removeFromRight (widthFor (audioButton, 84))); header.removeFromRight (6); }
+    fileButton.setBounds (header.removeFromRight (widthFor (fileButton, 74)));
     b.removeFromTop (8);
 
     tempoView->setBounds (b);
@@ -2188,13 +2260,14 @@ void AlienCoversEditor::resized()
     dropArea = sideArea = {};
     auto bar = b.removeFromTop (32);
     b.removeFromTop (8);
-    addTrackButton.setBounds (bar.removeFromRight (92));
+    addTrackButton.setBounds (bar.removeFromRight (widthFor (addTrackButton, 92)));
     bar.removeFromRight (6);
-    restyleButton.setBounds (bar.removeFromRight (86));
+    restyleButton.setBounds (bar.removeFromRight (widthFor (restyleButton, 86)));
     bar.removeFromRight (16);
-    hearArea = bar.removeFromRight (190);
+    const int hearW = juce::GlyphArrangement::getStringWidthInt (juce::Font (ui::font (13.0f)), TRANS ("HEAR")) + 14;
+    hearArea = bar.removeFromRight (144 + hearW);
     {
-        auto h = hearArea.withTrimmedLeft (46);
+        auto h = hearArea.withTrimmedLeft (hearW);
         hearMidi.setBounds (h.removeFromLeft (h.getWidth() / 2));
         hearStems.setBounds (h);
     }
@@ -2213,7 +2286,7 @@ void AlienCoversEditor::resized()
     place (*stopButton, 40); place (*playButton, 58); place (*recButton, 40); place (*loopButton, 40); place (*metroButton, 40, 10);
     place (timeLabel, 206, 10);
     place (*undoButton, 40, 10);
-    place (cutButton, 54); place (dupButton, 96); place (clearButton, 66); place (quantButton, 92, 8);
+    place (cutButton, widthFor (cutButton, 54)); place (dupButton, widthFor (dupButton, 96)); place (clearButton, widthFor (clearButton, 66)); place (quantButton, widthFor (quantButton, 92), 8);
     if (proc.wrapperType != juce::AudioProcessor::wrapperType_Standalone)
     {
         auto r = transport.removeFromRight (juce::jmin (160, transport.getWidth()));
@@ -2233,11 +2306,11 @@ void AlienCoversEditor::resized()
     {
         auto s = synthArea.reduced (12, 8);
         auto top = s.removeFromTop (30);
-        synthTab.setBounds (top.removeFromLeft (66).reduced (0, 1));
-        keysTab.setBounds (top.removeFromLeft (54).reduced (0, 1));
-        padsTab.setBounds (top.removeFromLeft (54).reduced (0, 1));
+        synthTab.setBounds (top.removeFromLeft (widthFor (synthTab, 66)).reduced (0, 1));
+        keysTab.setBounds (top.removeFromLeft (widthFor (keysTab, 54)).reduced (0, 1));
+        padsTab.setBounds (top.removeFromLeft (widthFor (padsTab, 54)).reduced (0, 1));
         top.removeFromLeft (8);
-        instExtraButton.setBounds (top.removeFromRight (100).reduced (0, 1));
+        instExtraButton.setBounds (top.removeFromRight (widthFor (instExtraButton, 100)).reduced (0, 1));
         top.removeFromRight (6);
         instrumentBox.setBounds (top.removeFromRight (juce::jlimit (juce::jmin (130, top.getWidth()), 180, top.getWidth() * 3 / 5)).reduced (0, 1));
         top.removeFromRight (6);
@@ -2345,7 +2418,7 @@ void AlienCoversEditor::updateVisibility()
     tempoView->setVisible (tempoMode);
     if (tempoMode)
         for (auto* c : getChildren())
-            if (c != tempoView.get() && c != help.get() && c != &fileButton && c != &audioButton && c != &helpButton && c != &tempoButton
+            if (c != tempoView.get() && c != help.get() && c != &fileButton && c != &audioButton && c != &helpButton && c != &langButton && c != &tempoButton
                 && c != &arrangeTab && c != &mixerTab && c != &editTab && dynamic_cast<juce::TooltipWindow*> (c) == nullptr
                 && dynamic_cast<juce::ResizableCornerComponent*> (c) == nullptr)
                 c->setVisible (false);
@@ -2360,6 +2433,21 @@ void AlienCoversEditor::showHelp (bool show, int topic)
     grabKeyboardFocus();
 }
 
+juce::PopupMenu AlienCoversEditor::languageMenu()
+{
+    juce::PopupMenu m;
+    auto choose = [this] (const juce::String& code)
+    {
+        if (proc.recording.load() || proc.takeRecording.load()) { showMessage (TRANS ("Stop recording before changing the language")); return; }
+        lang::setPreference (code);   // the EditorShell notices and rebuilds this editor
+    };
+    m.addItem (TRANS ("Automatic (your computer's language)"), true, lang::preference() == "auto", [choose] { choose ("auto"); });
+    m.addSeparator();
+    for (auto* code : { "en", "es", "fr" })
+        m.addItem (lang::nameOf (code), true, lang::preference() == code, [choose, code] { choose (code); });
+    return m;
+}
+
 void AlienCoversEditor::showFileMenu()
 {
     const bool busy = proc.engineBusy.load();
@@ -2368,26 +2456,27 @@ void AlienCoversEditor::showFileMenu()
     auto item = [&m] (const juce::String& text, const juce::String& key, bool enabled, std::function<void()> fn)
     {
         juce::PopupMenu::Item i (text);
-        i.shortcutKeyDescription = key;
+        i.shortcutKeyDescription = ui::keys (key);
         i.isEnabled = enabled;
         i.action = std::move (fn);
         m.addItem (std::move (i));
     };
-    item ("New song from an audio file...", "Ctrl+Shift+N", ! busy, [this] { showTempo (false); chooseSongFile(); });
-    item ("New beat", "Ctrl+N", ! busy, [this] { showTempo (false); startBeatButton->onClick(); });
-    item ("Open project...", "Ctrl+O", ! busy, [this] { showTempo (false); openExistingProject(); });
+    item (TRANS ("New song from an audio file..."), "Ctrl+Shift+N", ! busy, [this] { showTempo (false); chooseSongFile(); });
+    item (TRANS ("New beat"), "Ctrl+N", ! busy, [this] { showTempo (false); startBeatButton->onClick(); });
+    item (TRANS ("Open project..."), "Ctrl+O", ! busy, [this] { showTempo (false); openExistingProject(); });
     refreshRecents();
     juce::PopupMenu rec;
     for (auto& f : recents) rec.addItem (f.getFileName(), [this, f] { showTempo (false); openProject (f); });
-    m.addSubMenu ("Recent projects", rec, ! busy && ! recents.isEmpty());
+    m.addSubMenu (TRANS ("Recent projects"), rec, ! busy && ! recents.isEmpty());
     m.addSeparator();
-    item ("Save", "Ctrl+S", s != nullptr, [this] { proc.saveProject(); showMessage ("Project saved"); });
-    item ("Open project folder", {}, s != nullptr, [this] { if (auto sg = proc.getSong()) sg->folder.revealToUser(); });
-    item ("Redo the MIDI from this song's stems", {}, ! busy && engineReady && hasReusableStems(), [this] { redoMidi(); });
+    item (TRANS ("Save"), "Ctrl+S", s != nullptr, [this] { proc.saveProject(); showMessage (TRANS ("Project saved")); });
+    item (TRANS ("Open project folder"), {}, s != nullptr, [this] { if (auto sg = proc.getSong()) sg->folder.revealToUser(); });
+    item (TRANS ("Redo the MIDI from this song's stems"), {}, ! busy && engineReady && hasReusableStems(), [this] { redoMidi(); });
     m.addSeparator();
-    item (engineReady ? "Reinstall or update the AI engine..." : "Install the AI engine...", {}, ! busy, [this] { installEngine(); });
-    item ("Help", "F1", true, [this] { showHelp (true); });
-    item ("About and licence", {}, true, [this] { showHelp (true, help->numTopics() - 1); });
+    item (engineReady ? TRANS ("Reinstall or update the AI engine...") : TRANS ("Install the AI engine..."), {}, ! busy, [this] { installEngine(); });
+    m.addSubMenu (TRANS ("Language"), languageMenu());
+    item (TRANS ("Help"), "F1", true, [this] { showHelp (true); });
+    item (TRANS ("About and licence"), {}, true, [this] { showHelp (true, help->numTopics() - 1); });
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (fileButton));
 }
 
@@ -2441,13 +2530,14 @@ void AlienCoversEditor::installEngine()
     if (bat == juce::File())
     {
         juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "AlienCovers",
-            "The installer wasn't found next to the app. Unzip the whole AlienCovers folder (not only the .exe), then run \"Install AI Engine.bat\" from it.");
+            onMac ? TRANS ("The installer is missing from this copy of AlienCovers. Download the app again.")
+                     : TRANS ("The installer wasn't found next to the app. Unzip the whole AlienCovers folder (not only the .exe), then run \"Install AI Engine.bat\" from it."));
         return;
     }
-    juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::NoIcon, "Install the AI engine",
-        "This downloads the free tools that split songs and write MIDI: about 1 GB, or about 3.5 GB if you have an NVIDIA graphics card. "
-        "It takes 10 to 40 minutes, once.\n\nA window will show the progress. You can keep using AlienCovers meanwhile.",
-        "INSTALL", "Cancel", this, juce::ModalCallbackFunction::create ([bat] (int ok) { if (ok == 1) bat.startAsProcess(); }));
+    juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::NoIcon, TRANS ("Install the AI engine"),
+        onMac ? TRANS ("This downloads the free tools that split songs and write MIDI: about 1 GB. It takes 10 to 40 minutes, once.\n\nA window will show the progress. You can keep using AlienCovers meanwhile.")
+              : TRANS ("This downloads the free tools that split songs and write MIDI: about 1 GB, or about 3.5 GB if you have an NVIDIA graphics card. It takes 10 to 40 minutes, once.\n\nA window will show the progress. You can keep using AlienCovers meanwhile."),
+        TRANS ("INSTALL"), TRANS ("Cancel"), this, juce::ModalCallbackFunction::create ([] (int ok) { if (ok == 1) EngineRunner::runInstaller(); }));
 }
 
 void AlienCoversEditor::rebuildNow()
@@ -2469,7 +2559,7 @@ void AlienCoversEditor::showAddTrackMenu()
         if (t < 0) return;
         rebuildNow();
         selectTrack (t);
-        showMessage ("Added " + name + ". Press REC and play to record onto it.");
+        showMessage (trf ("Added %1. Press REC and play to record onto it.", lang::trackLabel (name)));
     };
     juce::PopupMenu m, inst, kits;
     for (int i = 0; i < (int) Instrument::NumInstruments; ++i)
@@ -2477,15 +2567,15 @@ void AlienCoversEditor::showAddTrackMenu()
         const auto in = (Instrument) i;
         if (in == Instrument::Sampler) continue;
         const auto name = instrumentNames()[i];
-        (isDrumKit (in) ? kits : inst).addItem (name, [add, name, in] { add (name, in, isDrumKit (in)); });
+        (isDrumKit (in) ? kits : inst).addItem (TRANS (name), [add, name, in] { add (name, in, isDrumKit (in)); });
     }
-    m.addSubMenu ("Instrument track", inst);
-    m.addSubMenu ("Drum track", kits);
+    m.addSubMenu (TRANS ("Instrument track"), inst);
+    m.addSubMenu (TRANS ("Drum track"), kits);
     m.addSeparator();
-    m.addItem ("Vocal track (record or import)", [this] { addVocalTrack(); });
-    m.addItem ("Audio file...", [this]
+    m.addItem (TRANS ("Vocal track (record or import)"), [this] { addVocalTrack(); });
+    m.addItem (TRANS ("Audio file..."), [this]
     {
-        chooser = std::make_unique<juce::FileChooser> ("Add an audio file as a track", juce::File::getSpecialLocation (juce::File::userMusicDirectory),
+        chooser = std::make_unique<juce::FileChooser> (TRANS ("Add an audio file as a track"), juce::File::getSpecialLocation (juce::File::userMusicDirectory),
                                                        "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3");
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
                               [this] (const juce::FileChooser& fc) { if (fc.getResult().existsAsFile()) importAudioTrack (fc.getResult()); });
@@ -2522,15 +2612,16 @@ void AlienCoversEditor::renameTrackDialog (int track)
 {
     auto s = proc.getSong();
     if (s == nullptr || track >= (int) s->tracks.size()) return;
-    auto* w = new juce::AlertWindow ("Rename track", {}, juce::MessageBoxIconType::NoIcon, this);
-    w->addTextEditor ("name", s->tracks[(size_t) track]->name);
-    w->addButton ("RENAME", 1, juce::KeyPress (juce::KeyPress::returnKey));
-    w->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
-    w->enterModalState (true, juce::ModalCallbackFunction::create ([this, w, track] (int r)
+    auto* w = new juce::AlertWindow (TRANS ("Rename track"), {}, juce::MessageBoxIconType::NoIcon, this);
+    const auto shown = lang::trackLabel (s->tracks[(size_t) track]->name);
+    w->addTextEditor ("name", shown);
+    w->addButton (TRANS ("RENAME"), 1, juce::KeyPress (juce::KeyPress::returnKey));
+    w->addButton (TRANS ("Cancel"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    w->enterModalState (true, juce::ModalCallbackFunction::create ([this, w, track, shown] (int r)
     {
-        if (r != 1) return;
+        if (r != 1 || w->getTextEditorContents ("name").trim() == shown) return;   // (a translated name is not a rename)
         if (proc.renameTrack (track, w->getTextEditorContents ("name"))) rebuildNow();
-        else showMessage ("Another track already has that name");
+        else showMessage (TRANS ("Another track already has that name"));
     }), true);
 }
 
@@ -2538,9 +2629,9 @@ void AlienCoversEditor::deleteTrackDialog (int track)
 {
     auto s = proc.getSong();
     if (s == nullptr || track >= (int) s->tracks.size()) return;
-    juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::QuestionIcon, "Delete track",
-        "Delete \"" + s->tracks[(size_t) track]->name + "\"? This can't be undone. Its audio files stay in the project folder.",
-        "DELETE", "Cancel", this, juce::ModalCallbackFunction::create ([this, track] (int ok)
+    juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::QuestionIcon, TRANS ("Delete track"),
+        trf ("Delete \"%1\"? This can't be undone. Its audio files stay in the project folder.", lang::trackLabel (s->tracks[(size_t) track]->name)),
+        TRANS ("DELETE"), TRANS ("Cancel"), this, juce::ModalCallbackFunction::create ([this, track] (int ok)
         {
             if (ok != 1) return;
             proc.removeTrack (track);
@@ -2558,7 +2649,7 @@ void AlienCoversEditor::showRestyleDialog()
 {
     if (! proc.canRestyle())
     {
-        showMessage ("Restyle works on songs analysed from audio (it needs the separated stems).");
+        showMessage (TRANS ("Restyle works on songs analysed from audio (it needs the separated stems)."));
         return;
     }
     struct StyleInfo { const char* id; const char* title; int bpm; const char* about; };
@@ -2583,22 +2674,22 @@ void AlienCoversEditor::showRestyleDialog()
 
     const auto about = [] (int i)
     {
-        return juce::String (styles[i].about) + "\n\nKeeps the melody, chords and song form, and builds new instrument parts. "
-               "It opens as a new project; this one is not changed. The original vocal, re-timed, plays on the GUIDE VOX knob.";
+        return TRANS (styles[i].about) + "\n\n" + TRANS ("Keeps the melody, chords and song form, and builds new instrument parts. "
+               "It opens as a new project; this one is not changed. The original vocal, re-timed, plays on the GUIDE VOX knob.");
     };
-    auto* w = new juce::AlertWindow ("Restyle this song", about (0), juce::MessageBoxIconType::NoIcon, this);
+    auto* w = new juce::AlertWindow (TRANS ("Restyle this song"), about (0), juce::MessageBoxIconType::NoIcon, this);
     juce::StringArray names;
     for (auto& s : styles) names.add (juce::String (s.title) + "  -  " + juce::String (s.bpm) + " BPM");
-    w->addComboBox ("style", names, "Style");
-    w->addTextEditor ("bpm", juce::String (styles[0].bpm), "Tempo (BPM)");
+    w->addComboBox ("style", names, TRANS ("Style"));
+    w->addTextEditor ("bpm", juce::String (styles[0].bpm), TRANS ("Tempo (BPM)"));
     w->getComboBoxComponent ("style")->onChange = [w, about]
     {
         const int i = juce::jlimit (0, (int) std::size (styles) - 1, w->getComboBoxComponent ("style")->getSelectedItemIndex());
         w->getTextEditor ("bpm")->setText (juce::String (styles[i].bpm), false);
         w->setMessage (about (i));
     };
-    w->addButton ("RESTYLE", 1, juce::KeyPress (juce::KeyPress::returnKey));
-    w->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    w->addButton (TRANS ("RESTYLE"), 1, juce::KeyPress (juce::KeyPress::returnKey));
+    w->addButton (TRANS ("Cancel"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
     w->enterModalState (true, juce::ModalCallbackFunction::create ([this, w] (int result)
     {
         if (result != 1) return;
@@ -2635,9 +2726,9 @@ void AlienCoversEditor::selectionChanged()
     {
         const double beats = s->beatAt (arrangement->selEnd) - s->beatAt (arrangement->selStart);
         const int bar = (int) std::floor (s->beatAt (arrangement->selStart) / 4.0 + 1.0e-3) + 1;
-        hintLabel.setText (juce::String (juce::roundToInt (beats)) + " beats selected from bar " + juce::String (bar), juce::dontSendNotification);
+        hintLabel.setText (trf ("%1 beats selected from bar %2", juce::roundToInt (beats), bar), juce::dontSendNotification);
     }
-    else hintLabel.setText ("Drag on the lanes to select a range", juce::dontSendNotification);
+    else hintLabel.setText (TRANS ("Drag on the lanes to select a range"), juce::dontSendNotification);
 
     arrangement->repaint();
 }
@@ -2648,7 +2739,7 @@ bool AlienCoversEditor::editRange (double& a, double& b, bool wholeSongIfNone)
     if (s == nullptr) return false;
     if (arrangement->hasSelection()) { a = arrangement->selStart; b = arrangement->selEnd; return true; }
     if (wholeSongIfNone) { a = 0; b = s->duration + 1.0; return true; }
-    hintLabel.setText ("Select a range first: drag across the lanes", juce::dontSendNotification);
+    hintLabel.setText (TRANS ("Select a range first: drag across the lanes"), juce::dontSendNotification);
     return false;
 }
 
@@ -2740,7 +2831,7 @@ bool AlienCoversEditor::keyPressed (const juce::KeyPress& k)
     {
         // Only with a range selected: a stray Delete must not wipe a whole track (the CLEAR button can).
         if (arrangement->hasSelection()) clearButton.onClick();
-        else showMessage ("Select a range first (drag across the lanes), then press Delete");
+        else showMessage (TRANS ("Select a range first (drag across the lanes), then press Delete"));
         return true;
     }
 
@@ -2751,8 +2842,8 @@ bool AlienCoversEditor::keyPressed (const juce::KeyPress& k)
             case 'Z': undoButton->onClick(); return true;
             case 'X': cutButton.onClick(); return true;
             case 'D': dupButton.onClick(); return true;
-            case 'Q': quantizeTrack(); return true;
-            case 'S': proc.saveProject(); showMessage ("Project saved"); return true;
+            case 'Q': if (onMac && m.isCommandDown()) return false; quantizeTrack(); return true;   // Cmd+Q quits
+            case 'S': proc.saveProject(); showMessage (TRANS ("Project saved")); return true;
             case 'E': if (shift) showExportStemsMenu(); else exportSong (false); return true;
             case 'M': exportMidiFile(); return true;
             default: break;
@@ -2803,9 +2894,9 @@ void AlienCoversEditor::choosePlugin (bool instrument, std::function<void (const
 {
     auto pickFrom = [this, instrument, onChosen] (const juce::File& file)
     {
-        showMessage ("Loading " + file.getFileNameWithoutExtension() + "...");
+        showMessage (trf ("Loading %1...", file.getFileNameWithoutExtension()));
         auto types = proc.pluginHost.typesIn (file);
-        if (types.isEmpty()) { showMessage (file.getFileName() + " is not a VST3 plugin this app can load."); return; }
+        if (types.isEmpty()) { showMessage (trf ("%1 is not a VST3 plugin this app can load.", file.getFileName())); return; }
 
         juce::Array<juce::PluginDescription> wanted;
         for (auto& d : types)
@@ -2825,7 +2916,7 @@ void AlienCoversEditor::choosePlugin (bool instrument, std::function<void (const
 
     const auto& files = proc.pluginHost.installedPlugins();
     juce::PopupMenu m;
-    m.addSectionHeader (instrument ? "VST3 INSTRUMENT" : "VST3 EFFECT");
+    m.addSectionHeader (instrument ? TRANS ("VST3 INSTRUMENT") : TRANS ("VST3 EFFECT"));
     std::map<juce::String, juce::PopupMenu> vendors;   // plugins inside vendor folders go in submenus
     for (int i = 0; i < files.size(); ++i)
     {
@@ -2834,10 +2925,10 @@ void AlienCoversEditor::choosePlugin (bool instrument, std::function<void (const
         else vendors[parent.getFileName()].addItem (i + 1, files[i].getFileNameWithoutExtension());
     }
     for (auto& [name, sub] : vendors) m.addSubMenu (name, sub);
-    if (files.isEmpty()) m.addItem (-1, "No plugins found in Common Files\\VST3", false);
+    if (files.isEmpty()) m.addItem (-1, TRANS ("No plugins found"), false);
     m.addSeparator();
-    m.addItem (10000, "Browse for a .vst3 file...");
-    m.addItem (10001, "Rescan plugin folders");
+    m.addItem (10000, TRANS ("Browse for a .vst3 file..."));
+    m.addItem (10001, TRANS ("Rescan plugin folders"));
 
     m.showMenuAsync (juce::PopupMenu::Options().withMousePosition(), [this, instrument, onChosen, pickFrom] (int r)
     {
@@ -2845,7 +2936,7 @@ void AlienCoversEditor::choosePlugin (bool instrument, std::function<void (const
         if (r == 10001) { proc.pluginHost.installedPlugins (true); choosePlugin (instrument, onChosen); return; }
         if (r == 10000)
         {
-            chooser = std::make_unique<juce::FileChooser> ("Choose a VST3 plugin",
+            chooser = std::make_unique<juce::FileChooser> (TRANS ("Choose a VST3 plugin"),
                 juce::File::getSpecialLocation (juce::File::globalApplicationsDirectory).getChildFile ("Common Files").getChildFile ("VST3"), "*.vst3");
             chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::canSelectDirectories,
                                   [pickFrom] (const juce::FileChooser& fc) { if (fc.getResult().exists()) pickFrom (fc.getResult()); });
@@ -2864,51 +2955,51 @@ void AlienCoversEditor::showTrackMenu (int track)
     const bool vst = t.instrumentPlugin != nullptr;
 
     juce::PopupMenu m;
-    m.addSectionHeader (t.name);
+    m.addSectionHeader (lang::trackLabel (t.name));
     auto addCommon = [this, track, &m]
     {
         m.addSeparator();
-        m.addItem ("Rename...", [this, track] { renameTrackDialog (track); });
-        m.addItem ("Delete track...", [this, track] { deleteTrackDialog (track); });
+        m.addItem (TRANS ("Rename..."), [this, track] { renameTrackDialog (track); });
+        m.addItem (TRANS ("Delete track..."), [this, track] { deleteTrackDialog (track); });
     };
     if (t.isAudio)
     {
-        m.addItem (t.isStem() ? "Open in the editor (pitch, tuning)" : "Open in the editor (record, tune, AI voice)", [this, track] { openInEditor (track); });
+        m.addItem (t.isStem() ? TRANS ("Open in the editor (pitch, tuning)") : TRANS ("Open in the editor (record, tune, AI voice)"), [this, track] { openInEditor (track); });
         if (! t.isStem())
-            m.addItem (t.clip != nullptr ? "Replace with an audio file..." : "Import an audio file...", [this, track]
+            m.addItem (t.clip != nullptr ? TRANS ("Replace with an audio file...") : TRANS ("Import an audio file..."), [this, track]
             {
-                chooser = std::make_unique<juce::FileChooser> ("Choose an audio file", juce::File::getSpecialLocation (juce::File::userMusicDirectory),
+                chooser = std::make_unique<juce::FileChooser> (TRANS ("Choose an audio file"), juce::File::getSpecialLocation (juce::File::userMusicDirectory),
                                                                "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3");
                 chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
                                       [this, track] (const juce::FileChooser& fc) { if (fc.getResult().existsAsFile()) dropOnTrack (track, fc.getResult()); });
             });
-        if (t.clip != nullptr) m.addItem ("Show the audio file", [f = t.clip->file] { f.revealToUser(); });
+        if (t.clip != nullptr) m.addItem (TRANS ("Show the audio file"), [f = t.clip->file] { f.revealToUser(); });
         addCommon();
         m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
         return;
     }
-    m.addItem ("Open in the editor (piano roll)", [this, track] { openInEditor (track); });
+    m.addItem (TRANS ("Open in the editor (piano roll)"), [this, track] { openInEditor (track); });
     m.addSeparator();
     juce::PopupMenu builtIn;
     for (int i = 0; i < (int) Instrument::NumInstruments; ++i)
         if (i != (int) Instrument::Sampler)
-            builtIn.addItem (instrumentNames()[i], true, ! vst && t.instrument.load() == i, [this, track, i]
+            builtIn.addItem (TRANS (instrumentNames()[i]), true, ! vst && t.instrument.load() == i, [this, track, i]
             {
                 proc.removeInstrumentPlugin (track);
                 if (auto sg = proc.getSong(); sg != nullptr && track < (int) sg->tracks.size()) sg->tracks[(size_t) track]->instrument = i;
                 mixerChanged();
             });
-    m.addSubMenu ("Built-in instrument", builtIn);
-    m.addItem (t.sample != nullptr ? "Sampler: load another sample..." : "Sampler: load a sample...", [this, track] { chooseTrackSample (track); });
+    m.addSubMenu (TRANS ("Built-in instrument"), builtIn);
+    m.addItem (t.sample != nullptr ? TRANS ("Sampler: load another sample...") : TRANS ("Sampler: load a sample..."), [this, track] { chooseTrackSample (track); });
     if (t.sample != nullptr && (vst || t.instrument.load() != (int) Instrument::Sampler))
-        m.addItem ("Sampler: use " + t.sample->file.getFileNameWithoutExtension(), [this, track]
+        m.addItem (trf ("Sampler: use %1", t.sample->file.getFileNameWithoutExtension()), [this, track]
         {
             proc.removeInstrumentPlugin (track);
             if (auto sg = proc.getSong(); sg != nullptr && track < (int) sg->tracks.size()) sg->tracks[(size_t) track]->instrument = (int) Instrument::Sampler;
             mixerChanged();
         });
     m.addSeparator();
-    m.addItem (vst ? "Replace VST3 instrument..." : "VST3 instrument...", [this, track]
+    m.addItem (vst ? TRANS ("Replace VST3 instrument...") : TRANS ("VST3 instrument..."), [this, track]
     {
         choosePlugin (true, [this, track] (const juce::PluginDescription& d)
         {
@@ -2916,19 +3007,19 @@ void AlienCoversEditor::showTrackMenu (int track)
             if (! proc.setInstrumentPlugin (track, d, err)) { showMessage (err); return; }
             if (auto sg = proc.getSong(); sg != nullptr && track < (int) sg->tracks.size())
                 if (auto& ip = sg->tracks[(size_t) track]->instrumentPlugin)
-                    proc.pluginHost.showEditor (*ip->instance, sg->tracks[(size_t) track]->name + " - " + ip->name);
+                    proc.pluginHost.showEditor (*ip->instance, lang::trackLabel (sg->tracks[(size_t) track]->name) + " - " + ip->name);
             mixerChanged();
         });
     });
     if (vst)
     {
-        m.addItem ("Open " + t.instrumentPlugin->name, [this, track]
+        m.addItem (trf ("Open %1", t.instrumentPlugin->name), [this, track]
         {
             if (auto sg = proc.getSong(); sg != nullptr && track < (int) sg->tracks.size())
                 if (auto& ip = sg->tracks[(size_t) track]->instrumentPlugin)
-                    proc.pluginHost.showEditor (*ip->instance, sg->tracks[(size_t) track]->name + " - " + ip->name);
+                    proc.pluginHost.showEditor (*ip->instance, lang::trackLabel (sg->tracks[(size_t) track]->name) + " - " + ip->name);
         });
-        m.addItem ("Remove VST3 instrument", [this, track] { proc.removeInstrumentPlugin (track); mixerChanged(); });
+        m.addItem (TRANS ("Remove VST3 instrument"), [this, track] { proc.removeInstrumentPlugin (track); mixerChanged(); });
     }
     addCommon();
     m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
@@ -2936,7 +3027,7 @@ void AlienCoversEditor::showTrackMenu (int track)
 
 void AlienCoversEditor::chooseTrackSample (int track)
 {
-    chooser = std::make_unique<juce::FileChooser> ("Choose a sample (WAV, AIFF, FLAC, OGG or MP3)",
+    chooser = std::make_unique<juce::FileChooser> (TRANS ("Choose a sample (WAV, AIFF, FLAC, OGG or MP3)"),
                                                    juce::File::getSpecialLocation (juce::File::userMusicDirectory),
                                                    "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3");
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
@@ -2994,7 +3085,7 @@ void AlienCoversEditor::timerCallback()
     if (autosaveTicks % 15 == 0 && audioButton.isVisible())
     {
         const auto o = standalone::output();
-        audioButton.setButtonText (o.ok ? "AUDIO" : "NO AUDIO");
+        audioButton.setButtonText (o.ok ? TRANS ("AUDIO") : TRANS ("NO AUDIO"));
         audioButton.setColour (juce::TextButton::buttonColourId, o.ok ? findColour (juce::TextButton::buttonColourId) : col::warn.withAlpha (0.5f));
     }
     if (quantPanel != nullptr && quantPanel->isVisible()) quantPanel->check();
@@ -3050,7 +3141,7 @@ void AlienCoversEditor::timerCallback()
         arrangement->followPlayhead();
         arrangement->repaint();
         if (proc.recording.load() && selectedTrack < (int) s->tracks.size())
-            hintLabel.setText ("Recording: " + juce::String (proc.recordedNotes.load()) + " notes", juce::dontSendNotification);
+            hintLabel.setText (trf ("Recording: %1 notes", proc.recordedNotes.load()), juce::dontSendNotification);
 
         bool stemsOn = false, midiOn = false;
         for (auto& t : s->tracks)
@@ -3063,10 +3154,10 @@ void AlienCoversEditor::timerCallback()
     }
 
     auto ex = proc.exportState;
-    if (ex->running) exportStatus.setText ("Rendering... " + juce::String (juce::roundToInt (ex->progress * 100.0f)) + "%", juce::dontSendNotification);
+    if (ex->running) exportStatus.setText (trf ("Rendering... %1%", juce::roundToInt (ex->progress * 100.0f)), juce::dontSendNotification);
     else
     {
-        static const juce::String note ("This mix includes stems of the original recording.");
+        const juce::String note (TRANS ("This mix includes stems of the original recording."));
         const bool original = proc.mixHasOriginalAudio();
         if (original && exportStatus.getText().isEmpty()) exportStatus.setText (note, juce::dontSendNotification);
         else if (! original && exportStatus.getText() == note) exportStatus.setText ({}, juce::dontSendNotification);
@@ -3103,17 +3194,17 @@ void AlienCoversEditor::refreshSynthPanel()
     if (s == nullptr || selectedTrack >= (int) s->tracks.size()) return;
     auto& t = *s->tracks[(size_t) selectedTrack];
     const bool vst = t.instrumentPlugin != nullptr;
-    juce::String title = t.name;
+    juce::String title = lang::trackLabel (t.name);
     if (vst) title << "   VST: " << t.instrumentPlugin->name;
     else if (t.instrument.load() == (int) Instrument::Sampler)
-        title << "   sample: " << (t.sample != nullptr ? t.sample->file.getFileName() : juce::String ("none loaded"));
+        title << "   " << trf ("sample: %1", t.sample != nullptr ? t.sample->file.getFileName() : juce::String (TRANS ("none loaded")));
     synthTitle.setText (title, juce::dontSendNotification);
     synthTitle.setColour (juce::Label::textColourId, col::track (selectedTrack));
     instrumentBox.setEnabled (! t.isAudio);
-    if (t.isAudio) instrumentBox.setText (t.isStem() ? "Original audio" : "Audio", juce::dontSendNotification);
+    if (t.isAudio) instrumentBox.setText (t.isStem() ? TRANS ("Original audio") : TRANS ("Audio"), juce::dontSendNotification);
     else if (vst) instrumentBox.setText ("VST: " + t.instrumentPlugin->name, juce::dontSendNotification);
     else instrumentBox.setSelectedId (t.instrument.load() + 1, juce::dontSendNotification);
-    instExtraButton.setButtonText (t.isAudio ? "OPEN EDITOR" : vst ? "OPEN VST" : "LOAD SAMPLE");
+    instExtraButton.setButtonText (t.isAudio ? TRANS ("OPEN EDITOR") : vst ? TRANS ("OPEN VST") : TRANS ("LOAD SAMPLE"));
     for (auto* k : { &toneKnob, &attackKnob, &releaseKnob })
         k->setEnabled (! vst && ! t.isAudio);
     toneKnob.slider.setValue (t.tone.load(), juce::dontSendNotification);
@@ -3159,8 +3250,8 @@ void AlienCoversEditor::filesDropped (const juce::StringArray& files, int x, int
     if (s == nullptr) { startAnalysis (f); return; }
     juce::PopupMenu m;
     m.addSectionHeader (f.getFileName());
-    m.addItem ("Add it to this project as a track", [this, f] { importAudioTrack (f); });
-    m.addItem ("Split it as a new song", [this, f] { startAnalysis (f); });
+    m.addItem (TRANS ("Add it to this project as a track"), [this, f] { importAudioTrack (f); });
+    m.addItem (TRANS ("Split it as a new song"), [this, f] { startAnalysis (f); });
     m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
 }
 
@@ -3177,7 +3268,7 @@ void AlienCoversEditor::startAnalysis (const juce::File& f)
 
 void AlienCoversEditor::chooseSongFile()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Choose a song to cover", juce::File(), "*.mp3;*.wav;*.flac;*.ogg;*.aiff;*.aif");
+    chooser = std::make_unique<juce::FileChooser> (TRANS ("Choose a song to cover"), juce::File(), "*.mp3;*.wav;*.flac;*.ogg;*.aiff;*.aif");
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
                           [this] (const juce::FileChooser& fc)
                           {
@@ -3188,7 +3279,7 @@ void AlienCoversEditor::chooseSongFile()
 
 void AlienCoversEditor::openExistingProject()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Open an AlienCovers project (song.json)",
+    chooser = std::make_unique<juce::FileChooser> (TRANS ("Open an AlienCovers project (song.json)"),
                                                    EngineRunner::songsFolder(), "song.json;song.mid");
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
                           [this] (const juce::FileChooser& fc)
@@ -3214,7 +3305,7 @@ void AlienCoversEditor::runExport (const juce::File& dest, AlienCoversProcessor:
     proc.exportAudio (dest, what, [safe = juce::Component::SafePointer<AlienCoversEditor> (this), dest, original] (bool ok, juce::String msg)
     {
         if (safe == nullptr) return;
-        safe->exportStatus.setText (ok ? "Saved " + dest.getFileName() + (original ? ". Includes original audio." : "") : msg, juce::dontSendNotification);
+        safe->exportStatus.setText (ok ? trf ("Saved %1", dest.getFileName()) + (original ? ". " + TRANS ("Includes original audio.") : juce::String()) : msg, juce::dontSendNotification);
         safe->exportStatus.setTooltip (dest.getFullPathName());
     });
 }
@@ -3226,13 +3317,13 @@ void AlienCoversEditor::showExportStemsMenu()
     bool has = false;
     for (auto& t : s->tracks) has = has || t->isStem();
     juce::PopupMenu m;
-    m.addItem ("My tracks, one WAV each", [this] { exportSong (true); });
-    m.addItem ("Original separated stems", has, false, [this]
+    m.addItem (TRANS ("My tracks, one WAV each"), [this] { exportSong (true); });
+    m.addItem (TRANS ("Original separated stems"), has, false, [this]
     {
         auto sg = proc.getSong();
         if (sg == nullptr) return;
         const auto name = juce::File::createLegalFileName (sg->title) + " (original stems)";
-        chooser = std::make_unique<juce::FileChooser> ("Choose where to save the stems folder", exportsFolder());
+        chooser = std::make_unique<juce::FileChooser> (TRANS ("Choose where to save the stems folder"), exportsFolder());
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
                               [this, name] (const juce::FileChooser& fc)
                               {
@@ -3241,7 +3332,7 @@ void AlienCoversEditor::showExportStemsMenu()
                               });
     });
     m.addSeparator();
-    m.addItem ("Open project folder", [this] { if (auto sg = proc.getSong()) sg->folder.revealToUser(); });
+    m.addItem (TRANS ("Open project folder"), [this] { if (auto sg = proc.getSong()) sg->folder.revealToUser(); });
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (exportStemsButton));
 }
 
@@ -3252,7 +3343,7 @@ void AlienCoversEditor::exportSong (bool stems)
     const auto title = juce::File::createLegalFileName (s->title);
     if (stems)
     {
-        chooser = std::make_unique<juce::FileChooser> ("Choose where to save the tracks folder", exportsFolder());
+        chooser = std::make_unique<juce::FileChooser> (TRANS ("Choose where to save the tracks folder"), exportsFolder());
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
                               [this, title] (const juce::FileChooser& fc)
                               {
@@ -3261,7 +3352,7 @@ void AlienCoversEditor::exportSong (bool stems)
                               });
         return;
     }
-    chooser = std::make_unique<juce::FileChooser> ("Export the song as WAV", exportsFolder().getChildFile (title + " (AlienCovers).wav"), "*.wav");
+    chooser = std::make_unique<juce::FileChooser> (TRANS ("Export the song as WAV"), exportsFolder().getChildFile (title + " (AlienCovers).wav"), "*.wav");
     chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::warnAboutOverwriting,
                           [this] (const juce::FileChooser& fc)
                           {
@@ -3274,7 +3365,7 @@ void AlienCoversEditor::exportMidiFile()
 {
     auto s = proc.getSong();
     if (s == nullptr) return;
-    chooser = std::make_unique<juce::FileChooser> ("Export MIDI",
+    chooser = std::make_unique<juce::FileChooser> (TRANS ("Export MIDI"),
         juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("AlienCovers")
             .getChildFile (juce::File::createLegalFileName (s->title) + ".mid"), "*.mid");
     chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
@@ -3285,7 +3376,7 @@ void AlienCoversEditor::exportMidiFile()
                               if (f == juce::File()) return;
                               juce::String err;
                               const bool ok = proc.writeMidi (f.withFileExtension ("mid"), err, true);
-                              exportStatus.setText (ok ? "Saved " + f.getFileName() : err, juce::dontSendNotification);
+                              exportStatus.setText (ok ? trf ("Saved %1", f.getFileName()) : err, juce::dontSendNotification);
                           });
 }
 
@@ -3298,7 +3389,7 @@ void AlienCoversEditor::dragMidiOut()
     juce::String err;
     if (proc.writeMidi (f, err, true))
     {
-        exportStatus.setText ("Drop the MIDI onto a DAW track", juce::dontSendNotification);
+        exportStatus.setText (TRANS ("Drop the MIDI onto a DAW track"), juce::dontSendNotification);
         juce::DragAndDropContainer::performExternalDragDropOfFiles ({ f.getFullPathName() }, false, &dragMidiButton,
                                                                    [this] { midiDragActive = false; });
     }

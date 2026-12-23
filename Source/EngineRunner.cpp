@@ -1,4 +1,5 @@
 #include "EngineRunner.h"
+#include "Language.h"
 
 #if JUCE_WINDOWS
 extern "C" __declspec (dllimport) unsigned long __stdcall GetModuleFileNameW (void*, wchar_t*, unsigned long);
@@ -42,19 +43,65 @@ juce::File EngineRunner::songsFolder()
                .getChildFile ("AlienCovers").getChildFile ("Songs");
 }
 
+#if JUCE_MAC
+static const char* const installerName = "Install AI Engine.command";
+#else
+static const char* const installerName = "Install AI Engine.bat";
+#endif
+
+juce::File EngineRunner::dataFolder()
+{
+   #if JUCE_WINDOWS
+    juce::String local = juce::SystemStats::getEnvironmentVariable ("LOCALAPPDATA", {});
+    if (local.isEmpty())
+        local = juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("AppData\\Local").getFullPathName();
+    return juce::File (local).getChildFile ("AlienCovers");
+   #else
+    return juce::File ("~/Library/Application Support/AlienCovers");
+   #endif
+}
+
+bool EngineRunner::runInstaller()
+{
+    const auto installer = findInstaller();
+    if (installer == juce::File()) return false;
+   #if JUCE_MAC
+    // macOS refuses to open a script that came with a download, and may run the app from a temporary
+    // place that disappears with it. Fresh copies of the installer's own files have neither problem.
+    const auto setup = dataFolder().getChildFile ("setup");
+    setup.getChildFile ("Engine").createDirectory();
+    const auto fresh = [] (const juce::File& from, const juce::File& to)
+    {
+        juce::MemoryBlock data;
+        to.deleteFile();
+        return from.loadFileAsData (data) && to.replaceWithData (data.getData(), data.getSize());
+    };
+    for (auto& f : installer.getSiblingFile ("Engine").findChildFiles (juce::File::findFiles, false, "*.py;*.txt;*.sh"))
+        if (! fresh (f, setup.getChildFile ("Engine").getChildFile (f.getFileName()))) return false;
+    const auto script = setup.getChildFile (installerName);
+    return fresh (installer, script) && script.setExecutePermission (true) && script.startAsProcess();   // opens in Terminal
+   #else
+    return installer.startAsProcess();
+   #endif
+}
+
 juce::File EngineRunner::findInstaller()
 {
     auto dir = thisModuleFile().getParentDirectory();
     for (int up = 0; up < 5 && dir.exists(); ++up, dir = dir.getParentDirectory())
-        if (auto f = dir.getChildFile ("Install AI Engine.bat"); f.existsAsFile()) return f;
+    {
+        if (auto f = dir.getChildFile (installerName); f.existsAsFile()) return f;
+        if (auto f = dir.getChildFile ("Resources").getChildFile (installerName); onMac && f.existsAsFile()) return f;   // inside the app or plugin
+    }
    #ifdef ALIENCOVERS_DEV_ENGINE_DIR
-    if (auto f = juce::File (juce::String (ALIENCOVERS_DEV_ENGINE_DIR)).getSiblingFile ("package").getChildFile ("Install AI Engine.bat"); f.existsAsFile()) return f;
+    if (auto f = juce::File (juce::String (ALIENCOVERS_DEV_ENGINE_DIR)).getSiblingFile ("package").getChildFile (installerName); f.existsAsFile()) return f;
    #endif
     return {};
 }
 
 juce::StringArray EngineRunner::findEngineCommand (juce::String& description)
 {
+   #if JUCE_WINDOWS
     // 1. Packaged engine (PyInstaller build) next to the plugin/app, or a few folders up
     //    (a VST3 bundle nests the DLL in Contents/x86_64-win).
     auto dir = thisModuleFile().getParentDirectory();
@@ -71,13 +118,12 @@ juce::StringArray EngineRunner::findEngineCommand (juce::String& description)
                       .getChildFile ("AlienCovers/AlienCoversEngine/aliencovers_engine.exe");
     if (shared.existsAsFile()) { description = shared.getFullPathName(); return { shared.getFullPathName() }; }
 
-    // 2. Runtime installed by engine/setup_engine.ps1: %LOCALAPPDATA%\AlienCovers\venv + script.
+   #endif
+
+    // 2. Runtime installed by engine/setup_engine.ps1 or .sh: venv + script in dataFolder().
     //    In a dev build, prefer the script from the source tree so edits apply immediately.
-    juce::String local = juce::SystemStats::getEnvironmentVariable ("LOCALAPPDATA", {});
-    if (local.isEmpty())
-        local = juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("AppData\\Local").getFullPathName();
-    auto root = juce::File (local).getChildFile ("AlienCovers");
-    auto py = root.getChildFile ("venv").getChildFile ("Scripts").getChildFile ("python.exe");
+    auto root = dataFolder();
+    auto py = root.getChildFile (onMac ? "venv/bin/python3" : "venv/Scripts/python.exe");
     auto script = root.getChildFile ("aliencovers_engine.py");
    #ifdef ALIENCOVERS_DEV_ENGINE_DIR
     const auto devScript = juce::File (juce::String (ALIENCOVERS_DEV_ENGINE_DIR)).getChildFile ("aliencovers_engine.py");
@@ -96,9 +142,9 @@ juce::StringArray EngineRunner::findEngineCommand (juce::String& description)
         return { py.getFullPathName(), "-u", script.getFullPathName() };
     }
 
-    description = "The AI analysis engine isn't installed yet.\n\nRun \"Install AI Engine.bat\" (in the AlienCovers folder) once, then try again."
-                  "\n\nLooked for:\n  " + py.getFullPathName() + (py.existsAsFile() ? "  (found)" : "  (missing)")
-                  + "\n  " + script.getFullPathName() + (script.existsAsFile() ? "  (found)" : "  (missing)");
+    description = TRANS ("The AI analysis engine isn't installed yet.") + "\n\n" + (onMac ? TRANS ("Choose FILE > Install the AI engine, then try again.") : TRANS ("Run \"Install AI Engine.bat\" (in the AlienCovers folder) once, then try again.")) +
+                  "\n\n" + TRANS ("Looked for:") + "\n  " + py.getFullPathName() + "  " + (py.existsAsFile() ? TRANS ("(found)") : TRANS ("(missing)"))
+                  + "\n  " + script.getFullPathName() + "  " + (script.existsAsFile() ? TRANS ("(found)") : TRANS ("(missing)"));
     return {};
 }
 
@@ -155,7 +201,7 @@ void EngineRunner::startScript (const juce::String& scriptName, const juce::Stri
     const auto script = juce::File (command[command.size() - 1]).getSiblingFile (scriptName);
     if (command.size() < 3 || ! script.existsAsFile())
     {
-        if (onFailed) onFailed (scriptName + " isn't installed. Run \"Install AI Engine.bat\" again (it adds the AI voice).");
+        if (onFailed) onFailed (TRANS ("The AI voice part isn't installed. Choose FILE > Reinstall or update the AI engine."));
         return;
     }
     command.set (command.size() - 1, script.getFullPathName());
@@ -212,7 +258,7 @@ void EngineRunner::run()
         const juce::ScopedLock sl (processLock);
         if (! process.start (command, juce::ChildProcess::wantStdOut | juce::ChildProcess::wantStdErr))
         {
-            post ([this] { if (onFailed) onFailed ("Could not start the analysis engine."); });
+            post ([this] { if (onFailed) onFailed (TRANS ("Could not start the analysis engine.")); });
             return;
         }
     }
@@ -238,7 +284,7 @@ void EngineRunner::run()
     process.waitForProcessToFinish (2000);
     if (! gotResult)
     {
-        const auto err = "Engine exited unexpectedly (code " + juce::String ((int) process.getExitCode()) + "): " + lastError;
+        const auto err = ac::trf ("Engine exited unexpectedly (code %1): %2", (int) process.getExitCode(), lastError);
         post ([this, err] { if (onFailed) onFailed (err); });
     }
 }

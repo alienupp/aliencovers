@@ -1,0 +1,2796 @@
+## AlienCovers texts. Groups of three lines: English, Spanish, French, then an empty line.
+## The English line must match the text in the source code exactly. %1 %2 %3 are filled in by the app, \n is a new line.
+## Check with:  python Tools/check_languages.py
+
+## ---------------------------------------------------------------- header and views
+FILE
+ARCHIVO
+FICHIER
+
+AUDIO
+AUDIO
+AUDIO
+
+NO AUDIO
+SIN AUDIO
+PAS D'AUDIO
+
+HELP
+AYUDA
+AIDE
+
+RESTYLE
+REESTILAR
+RESTYLER
+
++ TRACK
++ PISTA
++ PISTE
+
+ARRANGE
+ARREGLO
+ARRANGER
+
+MIXER
+MEZCLA
+MIXAGE
+
+EDITOR
+EDITOR
+ÉDITEUR
+
+TEMPO & KEY
+TEMPO Y TONO
+TEMPO & TON
+
+MIDI
+MIDI
+MIDI
+
+STEMS
+STEMS
+STEMS
+
+HEAR
+OÍR
+ÉCOUTE
+
+Choose your speakers, microphone and MIDI keyboard, or play a test sound
+Elige tus altavoces, micrófono y teclado MIDI, o reproduce un sonido de prueba
+Choisissez vos haut-parleurs, votre micro et votre clavier MIDI, ou jouez un son de test
+
+New song, new beat, open, save
+Nueva canción, nuevo beat, abrir, guardar
+Nouvelle chanson, nouveau beat, ouvrir, enregistrer
+
+How everything works, and all shortcuts (F1)
+Cómo funciona todo y todos los atajos (F1)
+Comment tout fonctionne, et tous les raccourcis (F1)
+
+Rebuild this song in one of 16 styles: same melody, chords and form, new tempo and new parts
+Rehaz esta canción en uno de 16 estilos: misma melodía, acordes y estructura, con tempo y partes nuevas
+Recréez cette chanson dans l'un des 16 styles : même mélodie, mêmes accords et même structure, nouveau tempo et nouvelles parties
+
+Add an instrument, drum, vocal or audio track
+Añade una pista de instrumento, batería, voz o audio
+Ajouter une piste d'instrument, de batterie, de voix ou audio
+
+All tracks over time (Tab)
+Todas las pistas en el tiempo (Tab)
+Toutes les pistes dans le temps (Tab)
+
+Levels, VST3 effects, sidechain and master (Tab)
+Niveles, efectos VST3, sidechain y máster (Tab)
+Niveaux, effets VST3, sidechain et master (Tab)
+
+Piano roll for the selected track: notes, chords, vocal tuning and AI voice (Tab)
+Piano roll de la pista elegida: notas, acordes, afinación de voz y voz con IA (Tab)
+Piano roll de la piste choisie : notes, accords, justesse de la voix et voix IA (Tab)
+
+Change the BPM or key of whole audio files, without splitting them (Ctrl+T)
+Cambia los BPM o la tonalidad de archivos de audio completos, sin separarlos (Ctrl+T)
+Changer le BPM ou la tonalité de fichiers audio entiers, sans les séparer (Ctrl+T)
+
+Hear the MIDI version, played by your instruments
+Escucha la versión MIDI, tocada por tus instrumentos
+Écouter la version MIDI, jouée par vos instruments
+
+Hear the stems split from the original recording
+Escucha los stems separados de la grabación original
+Écouter les stems séparés de l'enregistrement original
+
+Language
+Idioma
+Langue
+
+Automatic (your computer's language)
+Automático (el idioma de tu equipo)
+Automatique (langue de votre ordinateur)
+
+Stop recording before changing the language
+Detén la grabación antes de cambiar el idioma
+Arrêtez l'enregistrement avant de changer de langue
+
+## ---------------------------------------------------------------- start screen
+Choose a song
+Elige una canción
+Choisir une chanson
+
+Split it into stems and turn every part into editable MIDI.
+Sepárala en stems y convierte cada parte en MIDI editable.
+Séparez-la en stems et transformez chaque partie en MIDI modifiable.
+
+Start from scratch
+Empieza de cero
+Partir de zéro
+
+Drum pads, genre loops, instruments and recording.
+Pads de batería, loops por género, instrumentos y grabación.
+Pads de batterie, boucles par genre, instruments et enregistrement.
+
+Change tempo or key
+Cambia tempo o tonalidad
+Changer le tempo ou le ton
+
+Detect a file's BPM and key, change them, export.
+Detecta los BPM y la tonalidad de un archivo, cámbialos y exporta.
+Détectez le BPM et le ton d'un fichier, changez-les, exportez.
+
+Best - 6 stems (drums, bass, piano, guitar, other, vocals)
+Mejor: 6 stems (batería, bajo, piano, guitarra, otros, voz)
+Meilleur : 6 stems (batterie, basse, piano, guitare, autres, voix)
+
+Fast - 4 stems (drums, bass, other, vocals)
+Rápido: 4 stems (batería, bajo, otros, voz)
+Rapide : 4 stems (batterie, basse, autres, voix)
+
+0% as played
+0% como se tocó
+0% tel que joué
+
+100% on beat
+100% al pulso
+100% calé
+
+How far notes move to the beat. You can change it later with QUANTIZE.
+Cuánto se acercan las notas al pulso. Puedes cambiarlo después con CUANTIZAR.
+De combien les notes se rapprochent du temps. Vous pourrez changer avec QUANTIFIER.
+
+Separation
+Separación
+Séparation
+
+Quantize
+Cuantizar
+Quantifier
+
+CANCEL
+CANCELAR
+ANNULER
+
+INSTALL
+INSTALAR
+INSTALLER
+
+Abducting your song...
+Abduciendo tu canción...
+Enlèvement de votre chanson...
+
+Drop a song here
+Suelta una canción aquí
+Déposez une chanson ici
+
+Splitting the stems and writing the MIDI. You can cancel at any time.
+Separando los stems y escribiendo el MIDI. Puedes cancelar cuando quieras.
+Séparation des stems et écriture du MIDI. Vous pouvez annuler à tout moment.
+
+MP3, WAV or FLAC. You get its tempo and key, separate stems, and a MIDI version of every part.
+MP3, WAV o FLAC. Obtienes su tempo y tonalidad, los stems separados y una versión MIDI de cada parte.
+MP3, WAV ou FLAC. Vous obtenez son tempo et son ton, les stems séparés et une version MIDI de chaque partie.
+
+RECENT PROJECTS
+PROYECTOS RECIENTES
+PROJETS RÉCENTS
+
+Your songs and beats will appear here.
+Tus canciones y beats aparecerán aquí.
+Vos chansons et vos beats apparaîtront ici.
+
+AI engine installed
+Motor de IA instalado
+Moteur IA installé
+
+AI engine not installed
+Motor de IA no instalado
+Moteur IA non installé
+
+Needed once to split songs. Downloads about 1 GB.
+Se necesita una vez para separar canciones. Descarga cerca de 1 GB.
+Nécessaire une fois pour séparer les chansons. Télécharge environ 1 Go.
+
+Needed once to split songs. Downloads about 1 GB (3.5 GB with an NVIDIA card).
+Se necesita una vez para separar canciones. Descarga cerca de 1 GB (3.5 GB con tarjeta NVIDIA).
+Nécessaire une fois pour séparer les chansons. Télécharge environ 1 Go (3,5 Go avec une carte NVIDIA).
+
+## ---------------------------------------------------------------- track names and instruments
+Percussion
+Percusión
+Percussions
+
+Bass
+Bajo
+Basse
+
+Piano
+Piano
+Piano
+
+Guitar
+Guitarra
+Guitare
+
+Synth Melody
+Melodía de sinte
+Mélodie synthé
+
+Keys & Synths
+Teclas y sintes
+Claviers et synthés
+
+Vocal Melody
+Melodía vocal
+Mélodie vocale
+
+Vocal Take
+Toma vocal
+Prise de voix
+
+Vocals (stem)
+Voz (stem)
+Voix (stem)
+
+Drums (stem)
+Batería (stem)
+Batterie (stem)
+
+Bass (stem)
+Bajo (stem)
+Basse (stem)
+
+Guitar (stem)
+Guitarra (stem)
+Guitare (stem)
+
+Piano (stem)
+Piano (stem)
+Piano (stem)
+
+Other (stem)
+Otros (stem)
+Autres (stem)
+
+Electric Piano
+Piano eléctrico
+Piano électrique
+
+Organ
+Órgano
+Orgue
+
+Finger Bass
+Bajo de dedos
+Basse aux doigts
+
+Synth Bass
+Bajo de sinte
+Basse synthé
+
+Strings
+Cuerdas
+Cordes
+
+Brass
+Metales
+Cuivres
+
+Mallets
+Láminas
+Maillets
+
+808 Bass
+Bajo 808
+Basse 808
+
+Reese Bass
+Bajo Reese
+Basse Reese
+
+EDM Pluck
+Pluck EDM
+Pluck EDM
+
+Drum Kit
+Batería
+Batterie
+
+808 Kit
+Kit 808
+Kit 808
+
+Dembow Kit
+Kit Dembow
+Kit Dembow
+
+EDM Kit
+Kit EDM
+Kit EDM
+
+## ---------------------------------------------------------------- track headers
+Separated from the original recording. Double-click its lane to see and tune it; right-click for more.
+Separada de la grabación original. Doble clic en su carril para verla y afinarla; clic derecho para más opciones.
+Séparée de l'enregistrement original. Double-cliquez sur sa ligne pour la voir et l'accorder ; clic droit pour plus d'options.
+
+Audio track. Double-click its lane to record, tune or change the voice; right-click for more.
+Pista de audio. Doble clic en su carril para grabar, afinar o cambiar la voz; clic derecho para más opciones.
+Piste audio. Double-cliquez sur sa ligne pour enregistrer, accorder ou changer la voix ; clic droit pour plus d'options.
+
+Right-click: change the sound (built-in, your sample, VST3), rename or delete. Drop an audio file here to use it as the sound.
+Clic derecho: cambia el sonido (incluido, tu sample, VST3), renombra o elimina. Suelta aquí un archivo de audio para usarlo como sonido.
+Clic droit : changer le son (intégré, votre sample, VST3), renommer ou supprimer. Déposez un fichier audio ici pour l'utiliser comme son.
+
+Mute
+Silenciar
+Muet
+
+Solo: hear only this track
+Solo: escucha solo esta pista
+Solo : n'écouter que cette piste
+
+Volume
+Volumen
+Volume
+
+Sampler (empty)
+Sampler (vacío)
+Sampler (vide)
+
+%1 notes
+%1 notas
+%1 notes
+
+Original audio
+Audio original
+Audio original
+
+Audio track, empty
+Pista de audio, vacía
+Piste audio, vide
+
+AI voice
+Voz con IA
+Voix IA
+
+Audio
+Audio
+Audio
+
+tuned
+afinada
+accordée
+
+tuning off
+sin afinar
+accordage désactivé
+
+empty
+vacía
+vide
+
+Zoom in (Ctrl + mouse wheel)
+Acercar (Ctrl + rueda del ratón)
+Zoom avant (Ctrl + molette)
+
+Zoom out (Ctrl + mouse wheel)
+Alejar (Ctrl + rueda del ratón)
+Zoom arrière (Ctrl + molette)
+
+Show the whole song
+Muestra toda la canción
+Afficher toute la chanson
+
+FIT
+TODO
+TOUT
+
+Empty: press REC and play, or double-click to draw notes
+Vacía: pulsa REC y toca, o haz doble clic para dibujar notas
+Vide : appuyez sur REC et jouez, ou double-cliquez pour dessiner des notes
+
+Empty: double-click to record or import audio
+Vacía: doble clic para grabar o importar audio
+Vide : double-cliquez pour enregistrer ou importer de l'audio
+
+## ---------------------------------------------------------------- keys and pads
+Snap what you record to 1/16 of the beat
+Ajusta lo que grabas a 1/16
+Caler ce que vous enregistrez à la double croche (1/16)
+
+Keys A-K play the white notes, W E T Y U the black ones. Press REC to record onto the selected track.
+Las teclas A-K tocan las notas blancas y W E T Y U las negras. Pulsa REC para grabar en la pista elegida.
+Les touches A-K jouent les notes blanches, W E T Y U les noires. Appuyez sur REC pour enregistrer sur la piste choisie.
+
+Quantize rec
+Cuantizar
+Quantifier
+
+Quantize rec (1/16)
+Cuantizar (1/16)
+Quantifier (1/16)
+
++ Bass
++ Bajo
++ Basse
+
+OCT -
+OCT -
+OCT -
+
+LOAD LOOP
+CARGAR LOOP
+CHARGER BOUCLE
+
+Loop preset...
+Loop por género...
+Boucle par genre...
+
+1 bar
+1 compás
+1 mesure
+
+2 bars
+2 compases
+2 mesures
+
+4 bars
+4 compases
+4 mesures
+
+8 bars
+8 compases
+8 mesures
+
+%1 pad
+Pad %1
+Pad %1
+
+Load sample...
+Cargar sample...
+Charger un sample...
+
+Sample for the %1 pad
+Sample para el pad %1
+Sample pour le pad %1
+
+Use kit sound (clear sample)
+Usar el sonido del kit (quitar sample)
+Utiliser le son du kit (retirer le sample)
+
+## ---------------------------------------------------------------- mixer
+Insert %1: click to add a VST3 effect or open it, right-click for options
+Inserto %1: clic para añadir un efecto VST3 o abrirlo, clic derecho para opciones
+Insert %1 : cliquez pour ajouter un effet VST3 ou l'ouvrir, clic droit pour les options
+
+Brick-wall limiter at -0.3 dB on the master (exports too)
+Limitador a -0.3 dB en el máster (también al exportar)
+Limiteur à -0,3 dB sur le master (à l'export aussi)
+
+Where the sound goes. Click to choose speakers, microphone and MIDI keyboard
+Por dónde sale el sonido. Clic para elegir altavoces, micrófono y teclado MIDI
+Où va le son. Cliquez pour choisir haut-parleurs, micro et clavier MIDI
+
+Instrument: built-in synth, Sampler or a VST3 instrument
+Instrumento: sinte incluido, Sampler o un instrumento VST3
+Instrument : synthé intégré, Sampler ou instrument VST3
+
+Sidechain: duck this track (and feed VST sidechain inputs) from another track, e.g. the kick
+Sidechain: baja esta pista (y alimenta las entradas sidechain VST) con otra pista, por ejemplo el kick
+Sidechain : baisse cette piste (et alimente les entrées sidechain VST) avec une autre piste, par ex. le kick
+
+Duck amount (sidechain)
+Cantidad de sidechain
+Quantité de sidechain
+
+Reverb send
+Envío a reverb
+Envoi vers la réverb
+
+Pan
+Paneo
+Panoramique
+
++ insert
++ efecto
++ effet
+
+Duck: off
+Duck: no
+Duck : non
+
+OUT: %1
+SALIDA: %1
+SORTIE : %1
+
+NO OUTPUT
+SIN SALIDA
+PAS DE SORTIE
+
+MASTER
+MÁSTER
+MASTER
+
+Master
+Máster
+Master
+
+DUCK
+DUCK
+DUCK
+
+SEND
+ENVÍO
+ENVOI
+
+PAN
+PAN
+PAN
+
+LIMITER
+LIMITADOR
+LIMITEUR
+
+Open editor
+Abrir editor
+Ouvrir l'éditeur
+
+Bypass
+Desactivar
+Désactiver
+
+Replace...
+Reemplazar...
+Remplacer...
+
+Remove
+Quitar
+Retirer
+
+## ---------------------------------------------------------------- quantize panel
+Quantize strength
+Intensidad de cuantización
+Force de quantification
+
+Song's own grid
+Rejilla de la canción
+Grille de la chanson
+
+1/4 notes
+Negras (1/4)
+Noires (1/4)
+
+1/8 notes
+Corcheas (1/8)
+Croches (1/8)
+
+1/8 triplets
+Tresillos 1/8
+Triolets 1/8
+
+1/16 notes
+Semicorcheas (1/16)
+Doubles croches (1/16)
+
+1/16 triplets
+Tresillos 1/16
+Triolets 1/16
+
+1/32 notes
+Fusas (1/32)
+Triples croches (1/32)
+
+The lines notes move to
+Las líneas a las que se mueven las notas
+Les lignes vers lesquelles vont les notes
+
+ONE TRACK
+UNA PISTA
+UNE PISTE
+
+ALL TRACKS
+TODAS LAS PISTAS
+TOUTES LES PISTES
+
+DONE
+LISTO
+OK
+
+QUANTIZE
+CUANTIZAR
+QUANTIFIER
+
+Split by an older version: use FILE > Redo the MIDI for better timing.
+Separada con una versión anterior: usa ARCHIVO > Rehacer el MIDI.
+Séparée par une ancienne version : utilisez FICHIER > Refaire le MIDI.
+
+Selected range. 0% is as played, 100% is on the beat.
+Rango elegido. 0% como se tocó, 100% al pulso.
+Zone choisie. 0% tel que joué, 100% sur le temps.
+
+Press PLAY and drag. 0% is as played, 100% is on the beat.
+Pulsa PLAY y arrastra. 0% como se tocó, 100% al pulso.
+Appuyez sur PLAY et glissez. 0% tel que joué, 100% calé.
+
+## ---------------------------------------------------------------- transport and editing
+Play
+Reproducir
+Lecture
+
+Stop
+Detener
+Arrêter
+
+Record
+Grabar
+Enregistrer
+
+Loop
+Loop
+Boucle
+
+Metronome
+Metrónomo
+Métronome
+
+Undo
+Deshacer
+Annuler
+
+Play / pause (Space)
+Reproducir / pausa (Espacio)
+Lecture / pause (Espace)
+
+Stop and return to the start (Enter)
+Detener y volver al inicio (Enter)
+Arrêter et revenir au début (Entrée)
+
+Record what you play: MIDI keyboard or KEYS onto the selected track, PADS onto the pad tracks (Ctrl+Space)
+Graba lo que tocas: teclado MIDI o TECLAS en la pista elegida, PADS en las pistas de pads (Ctrl+Espacio)
+Enregistrer ce que vous jouez : clavier MIDI ou CLAVIER sur la piste choisie, PADS sur les pistes de pads (Ctrl+Espace)
+
+Loop the selected range (L)
+Repite el rango elegido (L)
+Boucler la zone choisie (L)
+
+Metronome (K)
+Metrónomo (K)
+Métronome (K)
+
+Nothing to undo
+Nada que deshacer
+Rien à annuler
+
+Remove the selected range from every track and close the gap (Ctrl+X)
+Quita el rango elegido de todas las pistas y cierra el hueco (Ctrl+X)
+Retirer la zone choisie de toutes les pistes et combler le vide (Ctrl+X)
+
+Repeat the selected range right after itself (Ctrl+D)
+Repite el rango elegido justo después (Ctrl+D)
+Répéter la zone choisie juste après elle-même (Ctrl+D)
+
+Delete the selected track's notes in the range, or the whole track (Delete)
+Borra las notas de la pista elegida en el rango, o en toda la pista (Supr)
+Effacer les notes de la piste choisie dans la zone, ou dans toute la piste (Suppr)
+
+Move notes to the beat, as much as you like (Ctrl+Q: selected track, same strength)
+Acerca las notas al pulso, tanto como quieras (Ctrl+Q: pista elegida, misma intensidad)
+Rapprocher les notes du temps, autant que vous voulez (Ctrl+Q : piste choisie, même force)
+
+Undo (Ctrl+Z)
+Deshacer (Ctrl+Z)
+Annuler (Ctrl+Z)
+
+Bar and beat, and time
+Compás y pulso, y tiempo
+Mesure et temps, et durée
+
+Play in time with your DAW's transport
+Reproduce en sincronía con tu DAW
+Jouer en synchro avec votre DAW
+
+On: MIDI from the DAW plays the selected track. Off: MIDI channel 1 plays track 1, channel 2 track 2, and so on.
+Activado: el MIDI del DAW toca la pista elegida. Desactivado: el canal MIDI 1 toca la pista 1, el canal 2 la pista 2, etc.
+Activé : le MIDI du DAW joue la piste choisie. Désactivé : le canal MIDI 1 joue la piste 1, le canal 2 la piste 2, etc.
+
+Follow DAW
+Seguir al DAW
+Suivre le DAW
+
+Keys play selected
+Teclas: pista elegida
+Clavier : piste choisie
+
+CUT
+CORTAR
+COUPER
+
+DUPLICATE
+DUPLICAR
+DUPLIQUER
+
+CLEAR
+BORRAR
+EFFACER
+
+%1 beats selected from bar %2
+%1 pulsos elegidos desde el compás %2
+%1 temps choisis depuis la mesure %2
+
+Drag on the lanes to select a range
+Arrastra sobre los carriles para elegir un rango
+Glissez sur les lignes pour choisir une zone
+
+Select a range first: drag across the lanes
+Elige primero un rango: arrastra sobre los carriles
+Choisissez d'abord une zone : glissez sur les lignes
+
+Select a range first (drag across the lanes), then press Delete
+Elige primero un rango (arrastra sobre los carriles) y pulsa Supr
+Choisissez d'abord une zone (glissez sur les lignes), puis appuyez sur Suppr
+
+Recording: %1 notes
+Grabando: %1 notas
+Enregistrement : %1 notes
+
+## ---------------------------------------------------------------- sound panel
+SOUND
+SONIDO
+SON
+
+KEYS
+TECLAS
+CLAVIER
+
+PADS
+PADS
+PADS
+
+The selected track's sound (I)
+El sonido de la pista elegida (I)
+Le son de la piste choisie (I)
+
+Play the selected track from the screen or your computer keyboard (O)
+Toca la pista elegida desde la pantalla o el teclado del ordenador (O)
+Jouer la piste choisie à l'écran ou au clavier de l'ordinateur (O)
+
+Drum pads and genre loops (P)
+Pads de batería y loops por género (P)
+Pads de batterie et boucles par genre (P)
+
+VST3 instrument...
+Instrumento VST3...
+Instrument VST3...
+
+Load a WAV/MP3 as this track's instrument (or drop one on the track)
+Carga un WAV/MP3 como instrumento de esta pista (o suéltalo sobre la pista)
+Charger un WAV/MP3 comme instrument de cette piste (ou le déposer sur la piste)
+
+LOAD SAMPLE
+CARGAR SAMPLE
+CHARGER SAMPLE
+
+OPEN EDITOR
+ABRIR EDITOR
+OUVRIR ÉDITEUR
+
+OPEN VST
+ABRIR VST
+OUVRIR VST
+
+sample: %1
+sample: %1
+sample : %1
+
+none loaded
+ninguno
+aucun
+
+Center
+Centro
+Centre
+
+TONE
+BRILLO
+TIMBRE
+
+ATTACK
+ATAQUE
+ATTAQUE
+
+RELEASE
+RELEASE
+RELÂCHE
+
+OCTAVE
+OCTAVA
+OCTAVE
+
+SPACE
+REVERB
+RÉVERB
+
+LEVEL
+NIVEL
+NIVEAU
+
+KEY
+TONO
+TON
+
+TEMPO
+TEMPO
+TEMPO
+
+ORIGINAL
+ORIGINAL
+ORIGINAL
+
+GUIDE VOX
+VOZ GUÍA
+VOIX GUIDE
+
+KEY: transpose everything except drums. Double-click the number to type a key or semitones; double-click the knob to reset.
+TONO: transpone todo excepto la batería. Doble clic en el número para escribir una tonalidad o semitonos; doble clic en el control para restablecer.
+TON : transpose tout sauf la batterie. Double-cliquez sur le nombre pour saisir un ton ou des demi-tons ; double-cliquez sur le bouton pour réinitialiser.
+
+TEMPO: stems and vocals keep their pitch. Double-click the number to type a BPM; double-click the knob to reset.
+TEMPO: los stems y las voces mantienen su afinación. Doble clic en el número para escribir los BPM; doble clic en el control para restablecer.
+TEMPO : les stems et les voix gardent leur hauteur. Double-cliquez sur le nombre pour saisir un BPM ; double-cliquez sur le bouton pour réinitialiser.
+
+Output level
+Nivel de salida
+Niveau de sortie
+
+Play the original song alongside, to compare. Never exported.
+Reproduce la canción original a la vez, para comparar. Nunca se exporta.
+Jouer la chanson originale en parallèle, pour comparer. Jamais exportée.
+
+Play the original vocal quietly as a guide while you sing. Never exported.
+Reproduce la voz original como guía mientras cantas. Nunca se exporta.
+Jouer la voix originale comme guide pendant que vous chantez. Jamais exportée.
+
+Dark to bright
+De oscuro a brillante
+De sombre à brillant
+
+How fast notes start
+Qué tan rápido empiezan las notas
+Vitesse de départ des notes
+
+How long notes ring after they end
+Cuánto suenan las notas después de terminar
+Durée de résonance après la fin des notes
+
+Reverb amount
+Cantidad de reverb
+Quantité de réverb
+
+PERFORMANCE
+INTERPRETACIÓN
+INTERPRÉTATION
+
+## ---------------------------------------------------------------- export
+EXPORT
+EXPORTAR
+EXPORTER
+
+EXPORT SONG
+CANCIÓN
+CHANSON
+
+EXPORT STEMS
+STEMS
+STEMS
+
+EXPORT MIDI
+MIDI
+MIDI
+
+DRAG MIDI
+ARRASTRAR
+GLISSER MIDI
+
+Save the whole mix as a WAV file (Ctrl+E)
+Guarda la mezcla completa en un archivo WAV (Ctrl+E)
+Enregistrer tout le mixage dans un fichier WAV (Ctrl+E)
+
+Save one WAV per track, or the stems split from the original (Ctrl+Shift+E)
+Guarda un WAV por pista, o los stems separados del original (Ctrl+Shift+E)
+Enregistrer un WAV par piste, ou les stems séparés de l'original (Ctrl+Maj+E)
+
+Save all parts as a MIDI file (Ctrl+M)
+Guarda todas las partes en un archivo MIDI (Ctrl+M)
+Enregistrer toutes les parties dans un fichier MIDI (Ctrl+M)
+
+Drag this onto a track in your DAW
+Arrastra el MIDI a una pista de tu DAW
+Glissez le MIDI sur une piste de votre DAW
+
+Press and drag DRAG MIDI onto a DAW track
+Mantén pulsado ARRASTRAR y llévalo a una pista del DAW
+Maintenez GLISSER MIDI et glissez-le sur une piste du DAW
+
+Drop the MIDI onto a DAW track
+Suelta el MIDI en una pista del DAW
+Déposez le MIDI sur une piste du DAW
+
+Rendering... %1%
+Generando... %1%
+Rendu... %1%
+
+This mix includes stems of the original recording.
+Esta mezcla incluye stems de la grabación original.
+Ce mixage contient des stems de l'enregistrement original.
+
+Saved %1
+Guardado: %1
+Enregistré : %1
+
+Includes original audio.
+Incluye audio original.
+Contient de l'audio original.
+
+My tracks, one WAV each
+Mis pistas, un WAV por cada una
+Mes pistes, un WAV chacune
+
+Original separated stems
+Stems originales separados
+Stems originaux séparés
+
+Choose where to save the stems folder
+Elige dónde guardar la carpeta de stems
+Choisissez où enregistrer le dossier des stems
+
+Choose where to save the tracks folder
+Elige dónde guardar la carpeta de pistas
+Choisissez où enregistrer le dossier des pistes
+
+Export the song as WAV
+Exportar la canción en WAV
+Exporter la chanson en WAV
+
+Export MIDI
+Exportar MIDI
+Exporter en MIDI
+
+This project has no original stems to export
+Este proyecto no tiene stems originales para exportar
+Ce projet n'a pas de stems originaux à exporter
+
+Exported %1 file(s) to %2
+%1 archivo(s) exportado(s) en %2
+%1 fichier(s) exporté(s) dans %2
+
+Export failed or cancelled
+La exportación falló o se canceló
+L'export a échoué ou a été annulé
+
+## ---------------------------------------------------------------- file menu
+New song from an audio file...
+Nueva canción desde un archivo de audio...
+Nouvelle chanson à partir d'un fichier audio...
+
+New beat
+Nuevo beat
+Nouveau beat
+
+Open project...
+Abrir proyecto...
+Ouvrir un projet...
+
+Recent projects
+Proyectos recientes
+Projets récents
+
+Save
+Guardar
+Enregistrer
+
+Project saved
+Proyecto guardado
+Projet enregistré
+
+Open project folder
+Abrir la carpeta del proyecto
+Ouvrir le dossier du projet
+
+Redo the MIDI from this song's stems
+Rehacer el MIDI con los stems de esta canción
+Refaire le MIDI à partir des stems de cette chanson
+
+Reinstall or update the AI engine...
+Reinstalar o actualizar el motor de IA...
+Réinstaller ou mettre à jour le moteur IA...
+
+Install the AI engine...
+Instalar el motor de IA...
+Installer le moteur IA...
+
+Help
+Ayuda
+Aide
+
+About and licence
+Acerca de y licencia
+À propos et licence
+
+The installer is missing from this copy of AlienCovers. Download the app again.
+Falta el instalador en esta copia de AlienCovers. Descarga la app de nuevo.
+L'installateur manque dans cette copie d'AlienCovers. Téléchargez à nouveau l'app.
+
+The installer wasn't found next to the app. Unzip the whole AlienCovers folder (not only the .exe), then run "Install AI Engine.bat" from it.
+No se encontró el instalador junto a la app. Descomprime toda la carpeta AlienCovers (no solo el .exe) y ejecuta "Install AI Engine.bat" desde ella.
+L'installateur est introuvable à côté de l'app. Décompressez tout le dossier AlienCovers (pas seulement le .exe), puis lancez « Install AI Engine.bat » depuis ce dossier.
+
+Install the AI engine
+Instalar el motor de IA
+Installer le moteur IA
+
+This downloads the free tools that split songs and write MIDI: about 1 GB. It takes 10 to 40 minutes, once.\n\nA window will show the progress. You can keep using AlienCovers meanwhile.
+Se descargan las herramientas gratuitas que separan canciones y escriben MIDI: cerca de 1 GB. Tarda de 10 a 40 minutos, una sola vez.\n\nUna ventana mostrará el progreso (en inglés). Mientras tanto puedes seguir usando AlienCovers.
+Les outils gratuits qui séparent les chansons et écrivent le MIDI vont être téléchargés : environ 1 Go. Cela prend de 10 à 40 minutes, une seule fois.\n\nUne fenêtre montrera la progression (en anglais). Vous pouvez continuer à utiliser AlienCovers pendant ce temps.
+
+This downloads the free tools that split songs and write MIDI: about 1 GB, or about 3.5 GB if you have an NVIDIA graphics card. It takes 10 to 40 minutes, once.\n\nA window will show the progress. You can keep using AlienCovers meanwhile.
+Se descargan las herramientas gratuitas que separan canciones y escriben MIDI: cerca de 1 GB, o unos 3.5 GB si tienes una tarjeta gráfica NVIDIA. Tarda de 10 a 40 minutos, una sola vez.\n\nUna ventana mostrará el progreso (en inglés). Mientras tanto puedes seguir usando AlienCovers.
+Les outils gratuits qui séparent les chansons et écrivent le MIDI vont être téléchargés : environ 1 Go, ou environ 3,5 Go si vous avez une carte graphique NVIDIA. Cela prend de 10 à 40 minutes, une seule fois.\n\nUne fenêtre montrera la progression (en anglais). Vous pouvez continuer à utiliser AlienCovers pendant ce temps.
+
+Cancel
+Cancelar
+Annuler
+
+Choose a song to cover
+Elige una canción
+Choisissez une chanson
+
+Open an AlienCovers project (song.json)
+Abrir un proyecto de AlienCovers (song.json)
+Ouvrir un projet AlienCovers (song.json)
+
+Add it to this project as a track
+Añadirlo a este proyecto como pista
+L'ajouter à ce projet comme piste
+
+Split it as a new song
+Separarlo como canción nueva
+La séparer comme nouvelle chanson
+
+## ---------------------------------------------------------------- tracks and plugins
+Added %1. Press REC and play to record onto it.
+Pista añadida: %1. Pulsa REC y toca para grabar en ella.
+Piste ajoutée : %1. Appuyez sur REC et jouez pour y enregistrer.
+
+Instrument track
+Pista de instrumento
+Piste d'instrument
+
+Drum track
+Pista de batería
+Piste de batterie
+
+Vocal track (record or import)
+Pista de voz (grabar o importar)
+Piste de voix (enregistrer ou importer)
+
+Audio file...
+Archivo de audio...
+Fichier audio...
+
+Add an audio file as a track
+Añadir un archivo de audio como pista
+Ajouter un fichier audio comme piste
+
+Rename track
+Renombrar pista
+Renommer la piste
+
+RENAME
+RENOMBRAR
+RENOMMER
+
+Another track already has that name
+Otra pista ya tiene ese nombre
+Une autre piste porte déjà ce nom
+
+Delete track
+Eliminar pista
+Supprimer la piste
+
+Delete "%1"? This can't be undone. Its audio files stay in the project folder.
+¿Eliminar "%1"? No se puede deshacer. Sus archivos de audio se quedan en la carpeta del proyecto.
+Supprimer « %1 » ? Cette action est irréversible. Ses fichiers audio restent dans le dossier du projet.
+
+DELETE
+ELIMINAR
+SUPPRIMER
+
+Rename...
+Renombrar...
+Renommer...
+
+Delete track...
+Eliminar pista...
+Supprimer la piste...
+
+Open in the editor (pitch, tuning)
+Abrir en el editor (tono, afinación)
+Ouvrir dans l'éditeur (hauteur, justesse)
+
+Open in the editor (record, tune, AI voice)
+Abrir en el editor (grabar, afinar, voz con IA)
+Ouvrir dans l'éditeur (enregistrer, accorder, voix IA)
+
+Open in the editor (piano roll)
+Abrir en el editor (piano roll)
+Ouvrir dans l'éditeur (piano roll)
+
+Replace with an audio file...
+Reemplazar con un archivo de audio...
+Remplacer par un fichier audio...
+
+Import an audio file...
+Importar un archivo de audio...
+Importer un fichier audio...
+
+Choose an audio file
+Elige un archivo de audio
+Choisissez un fichier audio
+
+Show the audio file
+Mostrar el archivo de audio
+Afficher le fichier audio
+
+Built-in instrument
+Instrumento incluido
+Instrument intégré
+
+Sampler: load another sample...
+Sampler: cargar otro sample...
+Sampler : charger un autre sample...
+
+Sampler: load a sample...
+Sampler: cargar un sample...
+Sampler : charger un sample...
+
+Sampler: use %1
+Sampler: usar %1
+Sampler : utiliser %1
+
+Replace VST3 instrument...
+Reemplazar instrumento VST3...
+Remplacer l'instrument VST3...
+
+Open %1
+Abrir %1
+Ouvrir %1
+
+Remove VST3 instrument
+Quitar instrumento VST3
+Retirer l'instrument VST3
+
+Choose a sample (WAV, AIFF, FLAC, OGG or MP3)
+Elige un sample (WAV, AIFF, FLAC, OGG o MP3)
+Choisissez un sample (WAV, AIFF, FLAC, OGG ou MP3)
+
+Loading %1...
+Cargando %1...
+Chargement de %1...
+
+%1 is not a VST3 plugin this app can load.
+%1 no es un plugin VST3 que esta app pueda cargar.
+%1 n'est pas un plugin VST3 que cette app peut charger.
+
+VST3 INSTRUMENT
+INSTRUMENTO VST3
+INSTRUMENT VST3
+
+VST3 EFFECT
+EFECTO VST3
+EFFET VST3
+
+No plugins found
+No se encontraron plugins
+Aucun plugin trouvé
+
+Browse for a .vst3 file...
+Buscar un archivo .vst3...
+Parcourir vers un fichier .vst3...
+
+Rescan plugin folders
+Volver a buscar plugins
+Relancer la recherche de plugins
+
+Choose a VST3 plugin
+Elige un plugin VST3
+Choisissez un plugin VST3
+
+Could not load %1
+No se pudo cargar %1
+Impossible de charger %1
+
+%1 uses more than 16 channels, which AlienCovers can't host
+%1 usa más de 16 canales y AlienCovers no puede cargarlo
+%1 utilise plus de 16 canaux, ce qu'AlienCovers ne peut pas héberger
+
+%1 has no audio output
+%1 no tiene salida de audio
+%1 n'a pas de sortie audio
+
+Some plugins in this project could not be loaded:
+Algunos plugins de este proyecto no se pudieron cargar:
+Certains plugins de ce projet n'ont pas pu être chargés :
+
+Select a track first
+Elige primero una pista
+Choisissez d'abord une piste
+
+## ---------------------------------------------------------------- restyle
+Restyle works on songs analysed from audio (it needs the separated stems).
+Reestilar funciona con canciones analizadas desde audio (necesita los stems separados).
+Restyler fonctionne avec les chansons analysées depuis un audio (il faut les stems séparés).
+
+Restyle this song
+Reestilar esta canción
+Restyler cette chanson
+
+Style
+Estilo
+Style
+
+Tempo (BPM)
+Tempo (BPM)
+Tempo (BPM)
+
+Keeps the melody, chords and song form, and builds new instrument parts. It opens as a new project; this one is not changed. The original vocal, re-timed, plays on the GUIDE VOX knob.
+Conserva la melodía, los acordes y la estructura, y crea partes nuevas para los instrumentos. Se abre como proyecto nuevo; este no cambia. La voz original, ajustada al tempo, suena con el control VOZ GUÍA.
+Garde la mélodie, les accords et la structure, et crée de nouvelles parties d'instruments. S'ouvre comme nouveau projet ; celui-ci ne change pas. La voix originale, recalée, se règle avec le bouton VOIX GUIDE.
+
+Two guitars, bass, bongo and guira. Opens up into mambo where nobody sings.
+Dos guitarras, bajo, bongó y güira. Se abre en mambo donde nadie canta.
+Deux guitares, basse, bongo et güira. S'ouvre en mambo quand personne ne chante.
+
+Piano montuno, tumbao bass, clave, congas and brass.
+Montuno de piano, tumbao de bajo, clave, congas y metales.
+Montuno de piano, tumbao de basse, clave, congas et cuivres.
+
+Fast guira and tambora, piano, saxes and accordion.
+Güira y tambora rápidas, piano, saxos y acordeón.
+Güira et tambora rapides, piano, saxos et accordéon.
+
+Guira shuffle, congas, walking bass, organ and accordion.
+Güira arrastrada, congas, bajo caminante, órgano y acordeón.
+Güira chaloupée, congas, basse marchante, orgue et accordéon.
+
+Dembow beat, 808 bass, plucks and a soft pad.
+Ritmo dembow, bajo 808, plucks y un pad suave.
+Rythme dembow, basse 808, plucks et nappe douce.
+
+Fast Dominican dembow with 808 bass, stabs and mallets.
+Dembow dominicano rápido con bajo 808, stabs y láminas.
+Dembow dominicain rapide avec basse 808, stabs et maillets.
+
+Swinging percussion, picked guitar, electric piano and mallets.
+Percusión con swing, guitarra punteada, piano eléctrico y láminas.
+Percussions qui balancent, guitare pincée, piano électrique et maillets.
+
+Bouncing kick, off-beat organ, 808 bass and plucks.
+Kick con rebote, órgano a contratiempo, bajo 808 y plucks.
+Kick rebondissant, orgue à contretemps, basse 808 et plucks.
+
+One-drop drums, guitar skank, organ bubble, deep bass and horns.
+Batería one-drop, skank de guitarra, burbuja de órgano, bajo profundo y vientos.
+Batterie one-drop, skank de guitare, bubble d'orgue, basse profonde et cuivres.
+
+Four on the floor, house piano, off-beat bass and strings.
+Bombo a negras, piano house, bajo a contratiempo y cuerdas.
+Kick sur tous les temps, piano house, basse à contretemps et cordes.
+
+Festival drums, supersaw chords, reese bass and arpeggios.
+Batería de festival, acordes supersaw, bajo reese y arpegios.
+Batterie de festival, accords supersaw, basse reese et arpèges.
+
+Long 808s, rolling hats, bells and a dark pad.
+808 largos, hi-hats rodados, campanas y un pad oscuro.
+808 longues, hi-hats roulés, cloches et nappe sombre.
+
+Off-kilter kick and snare, moving 808s, strings and piano.
+Kick y snare desfasados, 808 en movimiento, cuerdas y piano.
+Kick et snare décalés, 808 mouvantes, cordes et piano.
+
+Swung hip-hop drums, electric piano, round bass and horns.
+Batería hip-hop con swing, piano eléctrico, bajo redondo y vientos.
+Batterie hip-hop swinguée, piano électrique, basse ronde et cuivres.
+
+Live drums, two guitars, driving bass and organ.
+Batería en vivo, dos guitarras, bajo con empuje y órgano.
+Batterie live, deux guitares, basse entraînante et orgue.
+
+80s drums, pulsing synth bass, arpeggios and wide pads.
+Batería ochentera, bajo de sinte pulsante, arpegios y pads amplios.
+Batterie années 80, basse synthé pulsée, arpèges et nappes larges.
+
+Restyling as %1...
+Cambiando a estilo %1...
+Passage au style %1...
+
+## ---------------------------------------------------------------- editor (piano roll and vocals)
+Grid: off
+Rejilla: no
+Grille : non
+
+Grid: 1/4
+Rejilla: 1/4
+Grille : 1/4
+
+Grid: 1/8
+Rejilla: 1/8
+Grille : 1/8
+
+Grid: 1/16
+Rejilla: 1/16
+Grille : 1/16
+
+Grid: 1/32
+Rejilla: 1/32
+Grille : 1/32
+
+Snap the selected notes (or all) to the grid (Q)
+Ajusta las notas elegidas (o todas) a la rejilla (Q)
+Caler les notes choisies (ou toutes) sur la grille (Q)
+
+Tune to the melody
+Afinar a la melodía
+Caler sur la mélodie
+
+Tune to the key
+Afinar a la tonalidad
+Caler sur le ton
+
+Tune to nearest note
+Afinar a la nota cercana
+Note la plus proche
+
+AMOUNT: how far each note moves onto its target (100% = exactly on pitch)
+CANTIDAD: cuánto se acerca cada nota a su objetivo (100% = afinación exacta)
+QUANTITÉ : de combien chaque note se rapproche de sa cible (100% = justesse exacte)
+
+SPEED: seconds to glide into the corrected pitch (0 = hard / robotic, 0.05-0.1 = natural)
+VELOCIDAD: segundos para llegar a la nota corregida (0 = duro / robótico, 0.05-0.1 = natural)
+VITESSE : secondes pour glisser vers la note corrigée (0 = dur / robotique, 0,05-0,1 = naturel)
+
+FLATTEN: how much wobble and vibrato inside each note is evened out
+APLANAR: cuánto se suavizan la oscilación y el vibrato de cada nota
+LISSAGE : de combien les oscillations et le vibrato de chaque note sont lissés
+
+Amount %1%
+Cantidad %1%
+Quantité %1%
+
+Speed %1 ms
+Velocidad %1 ms
+Vitesse %1 ms
+
+Flatten %1%
+Aplanar %1%
+Lissage %1%
+
+Hear the tuned take (on) or the original (off)
+Escucha la toma afinada (activado) o la original (desactivado)
+Écouter la prise accordée (activé) ou l'originale (désactivé)
+
+Turn this take into another voice (one you have the rights to)
+Convierte esta toma en otra voz (una sobre la que tengas derechos)
+Transformer cette prise en une autre voix (dont vous avez les droits)
+
+Hear the input while recording (use headphones)
+Escucha la entrada mientras grabas (usa auriculares)
+Entendre l'entrée pendant l'enregistrement (au casque)
+
+FOLLOW
+SEGUIR
+SUIVRE
+
+IMPORT TAKE
+IMPORTAR
+IMPORTER
+
+RECORD TAKE
+GRABAR TOMA
+ENREGISTRER
+
+MONITOR
+MONITOR
+RETOUR
+
+APPLY TUNING
+APLICAR
+APPLIQUER
+
+TUNED
+AFINADA
+ACCORDÉE
+
+AI VOICE...
+VOZ IA...
+VOIX IA...
+
+Natural formants
+Formantes naturales
+Formants naturels
+
+Pick a track
+Elige una pista
+Choisissez une piste
+
+Double-click: add / delete a note.  Drag: move (edge: length).  Alt-drag: velocity.  Del, Up/Down (Shift: octave), Ctrl+D duplicate, Q quantize.  Click a chord to change it.
+Doble clic: añadir / borrar nota.  Arrastrar: mover (borde: duración).  Alt + arrastrar: intensidad.  Supr, Arriba/Abajo (Shift: octava), Ctrl+D duplicar, Q cuantizar.  Clic en un acorde para cambiarlo.
+Double-clic : ajouter / effacer une note.  Glisser : déplacer (bord : durée).  Alt + glisser : vélocité.  Suppr, Haut/Bas (Maj : octave), Ctrl+D dupliquer, Q quantifier.  Cliquez sur un accord pour le changer.
+
+(no melody track)
+(sin pista de melodía)
+(pas de piste de mélodie)
+
+No take yet: IMPORT TAKE (a WAV/MP3 of the vocal) or RECORD TAKE from your microphone.
+Aún no hay toma: IMPORTAR (un WAV/MP3 de la voz) o GRABAR TOMA con tu micrófono.
+Pas encore de prise : IMPORTER (un WAV/MP3 de la voix) ou ENREGISTRER avec votre micro.
+
+Drag a note up/down to choose its pitch by hand (right-click: automatic).  Grey line: as sung, green: tuned.
+Arrastra una nota arriba/abajo para elegir su tono a mano (clic derecho: automático).  Línea gris: como se cantó, verde: afinada.
+Glissez une note vers le haut/bas pour choisir sa hauteur (clic droit : automatique).  Ligne grise : chantée, verte : accordée.
+
+Analysing the pitch of the take...
+Analizando la afinación de la toma...
+Analyse de la hauteur de la prise...
+
+Chord: %1
+Acorde: %1
+Accord : %1
+
+Add a chord change here
+Añadir un cambio de acorde aquí
+Ajouter un changement d'accord ici
+
+major
+mayor
+majeur
+
+minor
+menor
+mineur
+
+No chord (-)
+Sin acorde (-)
+Pas d'accord (-)
+
+Remove this chord change
+Quitar este cambio de acorde
+Retirer ce changement d'accord
+
+%1 sung notes
+%1 notas cantadas
+%1 notes chantées
+
+Tuning applied
+Afinación aplicada
+Accordage appliqué
+
+TUNING %1%
+AFINANDO %1%
+ACCORDAGE %1%
+
+Import a vocal take (it starts where the playhead is)
+Importar una toma vocal (empieza donde está el cursor)
+Importer une prise de voix (elle commence à la tête de lecture)
+
+Import or record a take first
+Importa o graba una toma primero
+Importez ou enregistrez d'abord une prise
+
+Choose the target voice: 10-30 s of clean singing (WAV/MP3)
+Elige la voz de destino: 10-30 s de canto limpio (WAV/MP3)
+Choisissez la voix cible : 10 à 30 s de chant propre (WAV/MP3)
+
+Converts this take to the voice in "%1". The melody, timing and words stay as sung.\n\nOnly use a voice you have the right to use: your own, a singer who gave you permission, or a voice licensed for commercial use. Never use an artist's voice (for example from their songs) without permission.
+Convierte esta toma a la voz de "%1". La melodía, el ritmo y la letra quedan como se cantaron.\n\nUsa solo una voz sobre la que tengas derechos: la tuya, la de un cantante que te dio permiso o una voz con licencia comercial. Nunca uses la voz de un artista (por ejemplo, de sus canciones) sin permiso.
+Convertit cette prise vers la voix de « %1 ». La mélodie, le rythme et les paroles restent tels que chantés.\n\nN'utilisez qu'une voix dont vous avez les droits : la vôtre, celle d'un chanteur qui vous a donné son accord, ou une voix sous licence commerciale. N'utilisez jamais la voix d'un artiste (par exemple tirée de ses chansons) sans autorisation.
+
+Choose...
+Elige...
+Choisir...
+
+It is my own voice
+Es mi propia voz
+C'est ma propre voix
+
+The singer gave me permission
+El cantante me dio permiso
+Le chanteur m'a donné son accord
+
+The voice is licensed for commercial use
+La voz tiene licencia para uso comercial
+La voix est sous licence commerciale
+
+Rights to this voice
+Derechos sobre esta voz
+Droits sur cette voix
+
+Draft (fast)
+Borrador (rápido)
+Brouillon (rapide)
+
+Standard
+Estándar
+Standard
+
+High (slow)
+Alta (lenta)
+Haute (lente)
+
+Quality
+Calidad
+Qualité
+
+Pitch shift for the new voice (semitones, e.g. +12 / -12 for another register)
+Cambio de tono para la nueva voz (semitonos, p. ej. +12 / -12 para otro registro)
+Transposition de la nouvelle voix (demi-tons, par ex. +12 / -12 pour un autre registre)
+
+CONVERT
+CONVERTIR
+CONVERTIR
+
+AI voice needs you to confirm you have the rights to that voice.
+Para usar la voz con IA debes confirmar que tienes los derechos de esa voz.
+Pour utiliser la voix IA, vous devez confirmer que vous avez les droits sur cette voix.
+
+AI voice %1%: %2
+Voz con IA %1%: %2
+Voix IA %1% : %2
+
+Recording...  input %1 dB
+Grabando...  entrada %1 dB
+Enregistrement...  entrée %1 dB
+
+Pick an audio track first
+Elige primero una pista de audio
+Choisissez d'abord une piste audio
+
+No audio input is active. In the standalone app open AUDIO > Record from and choose your microphone; in a DAW, route audio into the AlienCovers track.
+No hay ninguna entrada de audio activa. En la app, abre AUDIO > Grabar desde y elige tu micrófono; en un DAW, envía audio a la pista de AlienCovers.
+Aucune entrée audio n'est active. Dans l'app, ouvrez AUDIO > Enregistrer depuis et choisissez votre micro ; dans un DAW, envoyez de l'audio vers la piste AlienCovers.
+
+This track has no take to convert
+Esta pista no tiene una toma para convertir
+Cette piste n'a pas de prise à convertir
+
+Starting the AI voice engine...
+Iniciando el motor de voz con IA...
+Démarrage du moteur de voix IA...
+
+AI voice failed: %1
+La voz con IA falló: %1
+La voix IA a échoué : %1
+
+AI voice: %1
+Voz con IA: %1
+Voix IA : %1
+
+AI voice ready
+Voz con IA lista
+Voix IA prête
+
+## ---------------------------------------------------------------- tempo & key view
+Detected tempo (BPM). Click to type the right one if the detection is off.
+Tempo detectado (BPM). Haz clic para escribir el correcto si no acertó.
+Tempo détecté (BPM). Cliquez pour saisir le bon s'il est faux.
+
+Half: the song is really half this tempo
+Mitad: la canción va en realidad a la mitad de este tempo
+Moitié : la chanson est en fait deux fois plus lente
+
+Double: the song is really twice this tempo
+Doble: la canción va en realidad al doble de este tempo
+Double : la chanson est en fait deux fois plus rapide
+
+Detected key. Click to correct it.
+Tonalidad detectada. Haz clic para corregirla.
+Ton détecté. Cliquez pour le corriger.
+
+Preview with the changes (Space)
+Escuchar con los cambios (Espacio)
+Écouter avec les changements (Espace)
+
+Preview the original
+Escuchar el original
+Écouter l'original
+
+Remove from the list
+Quitar de la lista
+Retirer de la liste
+
+Key of %1
+Tonalidad de %1
+Ton de %1
+
+(detected)
+(detectada)
+(détecté)
+
+(2nd guess)
+(2.ª opción)
+(2e hypothèse)
+
+key?
+¿tono?
+ton ?
+
+Analysing...
+Analizando...
+Analyse...
+
+%1 BPM (%2% speed)
+%1 BPM (%2% de velocidad)
+%1 BPM (%2% de vitesse)
+
+pitch %1
+tono %1
+hauteur %1
+
+already in %1
+ya está en %1
+déjà en %1
+
+key unknown: click the key to set it
+tonalidad desconocida: haz clic en ella para elegirla
+ton inconnu : cliquez dessus pour le choisir
+
+no change yet
+sin cambios todavía
+aucun changement
+
+NEW
+NUEVO
+NOUV.
+
+ORIG
+ORIG
+ORIG
+
+Don't change the tempo (only the key)
+No cambiar el tempo (solo la tonalidad)
+Ne pas changer le tempo (seulement le ton)
+
+Save exports to...
+Guardar las exportaciones en...
+Enregistrer les exports dans...
+
+Keeps voices sounding natural (no chipmunk / giant effect) when the key moves
+Mantiene las voces naturales (sin efecto ardilla / gigante) al cambiar de tonalidad
+Garde des voix naturelles (sans effet souris / géant) quand le ton change
+
+Pick a second song: its tempo and/or key become the target (or drop it on this panel)
+Elige otra canción: su tempo y/o tonalidad serán el objetivo (o suéltala en este panel)
+Choisissez une deuxième chanson : son tempo et/ou son ton deviennent la cible (ou déposez-la ici)
+
+Keep each file's key
+Mantener la tonalidad de cada archivo
+Garder le ton de chaque fichier
+
+Shift by semitones
+Mover por semitonos
+Décaler par demi-tons
+
+Change to %1
+Cambiar a %1
+Passer en %1
+
+TARGET TEMPO
+TEMPO DESEADO
+TEMPO VOULU
+
+TARGET KEY
+TONALIDAD DESEADA
+TON VOULU
+
+TARGET KEY  (turntable mode: the pitch follows the tempo)
+TONALIDAD DESEADA  (modo tocadiscos: el tono sigue al tempo)
+TON VOULU  (mode platine : la hauteur suit le tempo)
+
+Click and type the BPM you want
+Haz clic y escribe los BPM que quieras
+Cliquez et saisissez le BPM voulu
+
+Or drop a song on this panel to copy its tempo and/or key.
+O suelta una canción en este panel para copiar su tempo y/o tonalidad.
+Ou déposez une chanson ici pour copier son tempo et/ou son ton.
+
+Choose a song with the tempo / key you want
+Elige una canción con el tempo / la tonalidad que quieres
+Choisissez une chanson avec le tempo / le ton voulu
+
+Choose songs or loops
+Elige canciones o loops
+Choisissez des chansons ou des boucles
+
+Analysing tempo and key...
+Analizando tempo y tonalidad...
+Analyse du tempo et du ton...
+
+No beat found: type its BPM
+No se encontró el pulso: escribe sus BPM
+Aucun tempo trouvé : saisissez son BPM
+
+Analysing %1...
+Analizando %1...
+Analyse de %1...
+
+(unsure)
+(dudosa)
+(incertain)
+
+Matching %1: %2. Adjust below if needed.
+Igualando a %1: %2. Ajusta abajo si hace falta.
+Calé sur %1 : %2. Ajustez ci-dessous si besoin.
+
+nothing detected
+no se detectó nada
+rien de détecté
+
+keep
+igual
+garder
+
+Nothing to change yet: set a target tempo or key
+Aún no hay cambios: elige un tempo o una tonalidad
+Rien à changer : choisissez un tempo ou un ton
+
+Rendering...
+Generando...
+Rendu...
+
+skipped: key unknown
+omitido: tonalidad desconocida
+ignoré : ton inconnu
+
+skipped: nothing to change
+omitido: nada que cambiar
+ignoré : rien à changer
+
+Exporting...
+Exportando...
+Export...
+
+Exporting %1 / %2...
+Exportando %1 / %2...
+Export %1 / %2...
+
+Done: %1 file(s) saved in %2
+Listo: %1 archivo(s) en %2
+Terminé : %1 fichier(s) dans %2
+
+%1 export(s) failed - see the list
+%1 exportación(es) fallida(s): mira la lista
+%1 export(s) en échec : voir la liste
+
+Add audio files first
+Añade primero archivos de audio
+Ajoutez d'abord des fichiers audio
+
+Nothing to export: set a target tempo and/or key
+Nada que exportar: elige un tempo y/o una tonalidad
+Rien à exporter : choisissez un tempo et/ou un ton
+
+Exporting %1 file(s)...
+Exportando %1 archivo(s)...
+Export de %1 fichier(s)...
+
+(%1 skipped)
+(%1 omitido(s))
+(%1 ignoré(s))
+
+STOP PREVIEW
+DETENER
+ARRÊTER
+
+PREVIEW
+ESCUCHAR
+ÉCOUTER
+
+Save to: %1
+Guardar en: %1
+Enregistrer dans : %1
+
+TEMPO & KEY MATCH
+TEMPO Y TONALIDAD
+TEMPO ET TON
+
+Change the BPM and/or key of any song or loop
+Cambia los BPM y/o la tonalidad de cualquier canción o loop
+Changez le BPM et/ou le ton de n'importe quelle chanson ou boucle
+
+Drop songs or loops here
+Suelta canciones o loops aquí
+Déposez des chansons ou des boucles ici
+
+AlienCovers detects each file's BPM and key. On the right, set the tempo and/or key you want - type them, pick them, or drop a second song there to match it - then EXPORT ALL.
+AlienCovers detecta los BPM y la tonalidad de cada archivo. A la derecha, elige el tempo y/o la tonalidad que quieres (escríbelos, elígelos o suelta otra canción para igualarla) y pulsa EXPORTAR TODO.
+AlienCovers détecte le BPM et le ton de chaque fichier. À droite, choisissez le tempo et/ou le ton voulus (saisissez-les, choisissez-les, ou déposez une autre chanson pour vous caler dessus), puis TOUT EXPORTER.
+
+BACK
+VOLVER
+RETOUR
+
+ADD AUDIO FILES
+AÑADIR ARCHIVOS
+AJOUTER FICHIERS
+
+MATCH A SONG...
+IGUALAR A OTRA...
+CALER SUR...
+
+KEEP TEMPO
+MISMO TEMPO
+MÊME TEMPO
+
+EXPORT ALL
+EXPORTAR TODO
+TOUT EXPORTER
+
+CHANGE
+CAMBIAR
+CHANGER
+
+OPEN FOLDER
+ABRIR CARPETA
+OUVRIR DOSSIER
+
+Keep pitch while changing tempo (off = turntable: speed and pitch move together)
+Mantener el tono al cambiar el tempo (desactivado = tocadiscos: velocidad y tono juntos)
+Garder la hauteur en changeant le tempo (désactivé = platine : vitesse et hauteur ensemble)
+
+Natural vocals when changing key (keep formants)
+Voces naturales al cambiar la tonalidad (mantener formantes)
+Voix naturelles en changeant de ton (garder les formants)
+
+its tempo
+su tempo
+son tempo
+
+its key
+su tonalidad
+son ton
+
+## ---------------------------------------------------------------- audio menu (app)
+Speakers
+Altavoces
+Haut-parleurs
+
+No output
+Sin salida
+Pas de sortie
+
+That device could not be opened.
+No se pudo abrir ese dispositivo.
+Impossible d'ouvrir ce périphérique.
+
+Play through
+Reproducir por
+Écouter sur
+
+None
+Ninguno
+Aucun
+
+Record from (microphone)
+Grabar desde (micrófono)
+Enregistrer depuis (micro)
+
+%1 ms  (%2 samples)
+%1 ms  (%2 muestras)
+%1 ms  (%2 échantillons)
+
+Delay (lower = pads and keys feel faster)
+Retardo (más bajo = pads y teclas más rápidos)
+Délai (plus bas = pads et clavier plus réactifs)
+
+No MIDI keyboard found
+No se encontró ningún teclado MIDI
+Aucun clavier MIDI trouvé
+
+MIDI keyboards
+Teclados MIDI
+Claviers MIDI
+
+Play a test sound
+Reproducir un sonido de prueba
+Jouer un son de test
+
+All audio and MIDI settings...
+Todos los ajustes de audio y MIDI...
+Tous les réglages audio et MIDI...
+
+## ---------------------------------------------------------------- status and errors
+Ready: %1
+Listo: %1
+Prêt : %1
+
+Load failed
+No se pudo cargar
+Échec du chargement
+
+Analysis failed
+El análisis falló
+Échec de l'analyse
+
+Cancelled
+Cancelado
+Annulé
+
+Starting analysis engine...
+Iniciando el motor de análisis...
+Démarrage du moteur d'analyse...
+
+No song loaded
+No hay ninguna canción cargada
+Aucune chanson chargée
+
+Could not write %1
+No se pudo escribir %1
+Impossible d'écrire %1
+
+Can't write %1
+No se puede escribir %1
+Impossible d'écrire %1
+
+Write failed: %1
+Error al escribir: %1
+Échec de l'écriture : %1
+
+Can't replace %1 (is it open in another program?)
+No se puede reemplazar %1 (¿está abierto en otro programa?)
+Impossible de remplacer %1 (est-il ouvert dans un autre programme ?)
+
+Can't read %1 (use WAV, AIFF, FLAC, OGG or MP3)
+No se puede leer %1 (usa WAV, AIFF, FLAC, OGG o MP3)
+Impossible de lire %1 (utilisez WAV, AIFF, FLAC, OGG ou MP3)
+
+Can't read %1 (use WAV, MP3, FLAC, OGG or AIFF)
+No se puede leer %1 (usa WAV, MP3, FLAC, OGG o AIFF)
+Impossible de lire %1 (utilisez WAV, MP3, FLAC, OGG ou AIFF)
+
+%1 is longer than 60 seconds
+%1 dura más de 60 segundos
+%1 dure plus de 60 secondes
+
+%1 is longer than 20 minutes
+%1 dura más de 20 minutos
+%1 dure plus de 20 minutes
+
+Could not read %1
+No se pudo leer %1
+Impossible de lire %1
+
+The MIDI file has no notes.
+El archivo MIDI no tiene notas.
+Le fichier MIDI ne contient aucune note.
+
+The AI analysis engine isn't installed yet.
+El motor de análisis con IA aún no está instalado.
+Le moteur d'analyse IA n'est pas encore installé.
+
+Choose FILE > Install the AI engine, then try again.
+Elige ARCHIVO > Instalar el motor de IA y vuelve a intentarlo.
+Choisissez FICHIER > Installer le moteur IA, puis réessayez.
+
+Run "Install AI Engine.bat" (in the AlienCovers folder) once, then try again.
+Ejecuta una vez "Install AI Engine.bat" (en la carpeta AlienCovers) y vuelve a intentarlo.
+Lancez une fois « Install AI Engine.bat » (dans le dossier AlienCovers), puis réessayez.
+
+Looked for:
+Se buscó:
+Recherché :
+
+(found)
+(encontrado)
+(trouvé)
+
+(missing)
+(falta)
+(manquant)
+
+The AI voice part isn't installed. Choose FILE > Reinstall or update the AI engine.
+Falta la parte de voz con IA. Elige ARCHIVO > Reinstalar o actualizar el motor de IA.
+La partie voix IA n'est pas installée. Choisissez FICHIER > Réinstaller ou mettre à jour le moteur IA.
+
+Could not start the analysis engine.
+No se pudo iniciar el motor de análisis.
+Impossible de démarrer le moteur d'analyse.
+
+Engine exited unexpectedly (code %1): %2
+El motor se cerró de forma inesperada (código %1): %2
+Le moteur s'est arrêté de façon inattendue (code %1) : %2
+
+## ---------------------------------------------------------------- help window
+CLOSE
+CERRAR
+FERMER
+
+SOURCE CODE
+CÓDIGO FUENTE
+CODE SOURCE
+
+SUPPORT THE PROJECT
+APOYA EL PROYECTO
+SOUTENIR LE PROJET
+
+Quick start
+Inicio rápido
+Démarrage rapide
+
+Stems
+Stems
+Stems
+
+Tempo and key
+Tempo y tonalidad
+Tempo et ton
+
+Arranging
+Arreglo
+Arrangement
+
+Editor
+Editor
+Éditeur
+
+Recording
+Grabación
+Enregistrement
+
+Mixer and VSTs
+Mezcla y VST
+Mixage et VST
+
+Shortcuts
+Atajos
+Raccourcis
+
+Troubleshooting
+Solución de problemas
+Dépannage
+
+Licence and about
+Licencia e información
+Licence et infos
+
+# From a song to your own version
+# De una canción a tu propia versión
+# D'une chanson à votre propre version
+
+1. Drop an MP3, WAV or FLAC on the start screen. AlienCovers finds its tempo, key and chords, splits it into stems, and writes a MIDI version of each one.
+1. Suelta un MP3, WAV o FLAC en la pantalla de inicio. AlienCovers detecta su tempo, tonalidad y acordes, lo separa en stems y escribe una versión MIDI de cada uno.
+1. Déposez un MP3, WAV ou FLAC sur l'écran de départ. AlienCovers trouve son tempo, son ton et ses accords, le sépare en stems et écrit une version MIDI de chacun.
+
+2. The song opens as a multitrack project. The MIDI tracks play right away with the built-in instruments. The original stems sit underneath them, muted.
+2. La canción se abre como proyecto multipista. Las pistas MIDI suenan de inmediato con los instrumentos incluidos. Los stems originales quedan debajo, silenciados.
+2. La chanson s'ouvre comme projet multipiste. Les pistes MIDI jouent tout de suite avec les instruments intégrés. Les stems originaux sont en dessous, en muet.
+
+3. Use HEAR: MIDI / STEMS at the top to compare your version with the original.
+3. Usa OÍR: MIDI / STEMS arriba para comparar tu versión con la original.
+3. Utilisez ÉCOUTE : MIDI / STEMS en haut pour comparer votre version avec l'original.
+
+4. Swap any sound: click a track, then pick an instrument in the SOUND panel, load a sample, or use one of your VST3 instruments.
+4. Cambia cualquier sonido: haz clic en una pista y elige un instrumento en el panel SONIDO, carga un sample o usa uno de tus instrumentos VST3.
+4. Changez n'importe quel son : cliquez sur une piste, puis choisissez un instrument dans le panneau SON, chargez un sample ou utilisez l'un de vos instruments VST3.
+
+5. Change the TEMPO and KEY knobs. Everything follows, including stems and vocals.
+5. Mueve los controles TEMPO y TONO. Todo los sigue, incluidos los stems y las voces.
+5. Tournez les boutons TEMPO et TON. Tout suit, y compris les stems et les voix.
+
+6. Edit in the EDITOR, record new parts, balance in the MIXER, then EXPORT.
+6. Edita en el EDITOR, graba partes nuevas, equilibra en MEZCLA y luego EXPORTAR.
+6. Modifiez dans l'ÉDITEUR, enregistrez de nouvelles parties, équilibrez dans MIXAGE, puis EXPORTER.
+
+# First time only
+# Solo la primera vez
+# La première fois seulement
+
+Splitting stems needs the AI engine, a one-time download. The start screen shows whether it's installed and has an INSTALL button. Everything else works without it: beats, synths, tempo & key changes, recording, mixing and VSTs.
+Para separar stems hace falta el motor de IA, que se descarga una sola vez. La pantalla de inicio muestra si está instalado y tiene un botón INSTALAR. Todo lo demás funciona sin él: beats, sintes, cambios de tempo y tonalidad, grabación, mezcla y VST.
+Pour séparer les stems, il faut le moteur IA, à télécharger une seule fois. L'écran de départ indique s'il est installé et propose un bouton INSTALLER. Tout le reste fonctionne sans lui : beats, synthés, changements de tempo et de ton, enregistrement, mixage et VST.
+
+# How accurate is the MIDI?
+# ¿Qué tan preciso es el MIDI?
+# Le MIDI est-il précis ?
+
+It is a very good starting point, not a perfect score. Bass, drums and vocal melody usually come out cleanest. Dense guitars and keyboards need the most tidying in the EDITOR.
+Es un muy buen punto de partida, no una partitura perfecta. El bajo, la batería y la melodía vocal suelen salir más limpios. Las guitarras y los teclados densos necesitan más retoques en el EDITOR.
+C'est un très bon point de départ, pas une partition parfaite. La basse, la batterie et la mélodie vocale sont en général les plus propres. Les guitares et claviers denses demandent le plus de retouches dans l'ÉDITEUR.
+
+# What you get
+# Lo que obtienes
+# Ce que vous obtenez
+
+Up to six stems: vocals, drums, bass, guitar, piano and other. A part the song doesn't have is left out. Each stem is an ordinary audio track, so it has a fader, effects, mute and solo.
+Hasta seis stems: voz, batería, bajo, guitarra, piano y otros. Si la canción no tiene una parte, se omite. Cada stem es una pista de audio normal, con fader, efectos, silencio y solo.
+Jusqu'à six stems : voix, batterie, basse, guitare, piano et autres. Une partie absente de la chanson est omise. Chaque stem est une piste audio ordinaire, avec fader, effets, muet et solo.
+
+# Using them
+# Cómo usarlos
+# Les utiliser
+
+- Mix and match: un-mute "Vocals (stem)" and keep the MIDI band for a remake under the original singer.
+- Combina: activa "Voz (stem)" y deja la banda MIDI para un remake con el cantante original.
+- Mélangez : réactivez « Voix (stem) » et gardez le groupe MIDI pour un remake avec le chanteur original.
+
+- EXPORT STEMS > Original separated stems saves them as WAV files, at the tempo and key set on the knobs.
+- EXPORTAR: STEMS > Stems originales separados los guarda en WAV, con el tempo y la tonalidad de los controles.
+- EXPORTER : STEMS > Stems originaux séparés les enregistre en WAV, au tempo et au ton réglés sur les boutons.
+
+- The untouched files are in the project folder, under "stems" (EXPORT STEMS > Open project folder).
+- Los archivos sin tocar están en la carpeta del proyecto, en "stems" (EXPORTAR: STEMS > Abrir la carpeta del proyecto).
+- Les fichiers intacts sont dans le dossier du projet, sous « stems » (EXPORTER : STEMS > Ouvrir le dossier du projet).
+
+# Please note
+# Ten en cuenta
+# À noter
+
+Stems are pieces of the original recording. They are fine for practice and study, but releasing audio that contains them needs permission from whoever owns the recording. The EXPORT panel tells you when a mix contains them.
+Los stems son partes de la grabación original. Sirven para practicar y estudiar, pero publicar audio que los contenga requiere permiso del dueño de la grabación. El panel EXPORTAR te avisa cuando una mezcla los contiene.
+Les stems sont des morceaux de l'enregistrement original. Ils conviennent pour s'exercer et étudier, mais publier de l'audio qui en contient demande l'accord du propriétaire de l'enregistrement. Le panneau EXPORTER vous prévient quand un mixage en contient.
+
+# In a project
+# En un proyecto
+# Dans un projet
+
+The TEMPO knob shows beats per minute and the KEY knob shows the resulting key. Double-click the number to type a value, for example 96. Stems and recorded vocals are time-stretched and pitch-shifted, so they stay in tune and in time. Drums are never transposed.
+El control TEMPO muestra los pulsos por minuto y TONO la tonalidad resultante. Doble clic en el número para escribir un valor, por ejemplo 96. Los stems y las voces grabadas se estiran y transponen para seguir afinados y a tiempo. La batería nunca se transpone.
+Le bouton TEMPO indique les battements par minute et TON la tonalité obtenue. Double-cliquez sur le nombre pour saisir une valeur, par exemple 96. Les stems et les voix enregistrées sont étirés et transposés : ils restent justes et en rythme. La batterie n'est jamais transposée.
+
+# Without splitting anything
+# Sin separar nada
+# Sans rien séparer
+
+TEMPO & KEY at the top works on whole files. Drop in one or more songs, see each one's BPM and key, choose a new tempo or key (or match another song), then EXPORT ALL.
+TEMPO Y TONO, arriba, trabaja con archivos completos. Suelta una o más canciones, mira los BPM y la tonalidad de cada una, elige un tempo o una tonalidad nuevos (o iguala otra canción) y pulsa EXPORTAR TODO.
+TEMPO & TON, en haut, travaille sur des fichiers entiers. Déposez une ou plusieurs chansons, voyez le BPM et le ton de chacune, choisissez un nouveau tempo ou un nouveau ton (ou calez-vous sur une autre chanson), puis TOUT EXPORTER.
+
+- If a tempo is detected at half or double speed, use /2 or x2.
+- Si un tempo se detecta a la mitad o al doble, usa /2 o x2.
+- Si un tempo est détecté à la moitié ou au double, utilisez /2 ou x2.
+
+- Extreme changes are audible. Within about 15% of the tempo and 3 semitones usually sounds natural.
+- Los cambios extremos se notan. Hasta un 15% de tempo y 3 semitonos suele sonar natural.
+- Les changements extrêmes s'entendent. Jusqu'à environ 15% de tempo et 3 demi-tons, le résultat est en général naturel.
+
+# Moving around
+# Moverse
+# Se déplacer
+
+Mouse wheel | scroll the tracks
+Rueda del ratón | desplazar las pistas
+Molette | faire défiler les pistes
+
+Ctrl + wheel | zoom in and out
+Ctrl + rueda | acercar y alejar
+Ctrl + molette | zoomer et dézoomer
+
+Shift + wheel | scroll through the song
+Shift + rueda | recorrer la canción
+Maj + molette | parcourir la chanson
+
+Click on a lane | move the playhead
+Clic en un carril | mover el cursor
+Clic sur une ligne | déplacer la tête de lecture
+
+Drag on lanes | select a range (snaps to the beat)
+Arrastrar en los carriles | elegir un rango (se ajusta al pulso)
+Glisser sur les lignes | choisir une zone (calée sur le temps)
+
+Double-click a lane | open it in the EDITOR
+Doble clic en un carril | abrirlo en el EDITOR
+Double-clic sur une ligne | l'ouvrir dans l'ÉDITEUR
+
+# Editing a range
+# Editar un rango
+# Modifier une zone
+
+- CUT removes the range from every track and closes the gap.
+- CORTAR quita el rango de todas las pistas y cierra el hueco.
+- COUPER retire la zone de toutes les pistes et comble le vide.
+
+- DUPLICATE repeats the range right after itself.
+- DUPLICAR repite el rango justo después.
+- DUPLIQUER répète la zone juste après elle-même.
+
+- CLEAR deletes the selected track's notes in the range.
+- BORRAR elimina las notas de la pista elegida en el rango.
+- EFFACER supprime les notes de la piste choisie dans la zone.
+
+- QUANTIZE opens a slider: press PLAY and drag until it feels right. 0% is as played, 100% is on the beat. It works on all tracks or one, and you can change it again later. Ctrl+Q does the selected track with the same strength.
+- CUANTIZAR abre un control: pulsa PLAY y arrastra hasta que suene bien. 0% es como se tocó, 100% es al pulso. Funciona en todas las pistas o en una, y puedes cambiarlo después. Ctrl+Q lo aplica a la pista elegida con la misma intensidad.
+- QUANTIFIER ouvre un curseur : appuyez sur PLAY et glissez jusqu'à ce que ça sonne bien. 0% tel que joué, 100% sur le temps. Il agit sur toutes les pistes ou une seule, et reste modifiable. Ctrl+Q l'applique à la piste choisie avec la même force.
+
+New songs start at the strength set on the start screen. A song split by an older version gets better timing and cleaner notes with FILE > Redo the MIDI from this song's stems: it makes a new project and keeps the old one.
+Las canciones nuevas empiezan con la intensidad de la pantalla de inicio. Una canción separada con una versión anterior mejora su ritmo y sus notas con ARCHIVO > Rehacer el MIDI con los stems de esta canción: crea un proyecto nuevo y conserva el anterior.
+Les nouvelles chansons commencent avec la force réglée sur l'écran de départ. Une chanson séparée par une ancienne version gagne en rythme et en propreté avec FICHIER > Refaire le MIDI à partir des stems de cette chanson : un nouveau projet est créé et l'ancien est conservé.
+
+Audio follows CUT and DUPLICATE, and UNDO brings everything back.
+El audio sigue a CORTAR y DUPLICAR, y DESHACER lo recupera todo.
+L'audio suit COUPER et DUPLIQUER, et ANNULER rétablit tout.
+
+# Tracks
+# Pistas
+# Pistes
+
++ TRACK adds an instrument, drum, vocal or audio track. Right-click a track for its sounds, to rename it or to delete it.
++ PISTA añade una pista de instrumento, batería, voz o audio. Haz clic derecho en una pista para ver sus sonidos, renombrarla o eliminarla.
++ PISTE ajoute une piste d'instrument, de batterie, de voix ou audio. Clic droit sur une piste pour ses sons, la renommer ou la supprimer.
+
+# Notes (MIDI tracks)
+# Notas (pistas MIDI)
+# Notes (pistes MIDI)
+
+Double-click | add a note, or delete one
+Doble clic | añadir una nota, o borrarla
+Double-clic | ajouter une note, ou l'effacer
+
+Drag a note | move it
+Arrastrar una nota | moverla
+Glisser une note | la déplacer
+
+Drag its right edge | change its length
+Arrastrar su borde derecho | cambiar su duración
+Glisser son bord droit | changer sa durée
+
+Alt + drag | change how hard it plays
+Alt + arrastrar | cambiar su intensidad
+Alt + glisser | changer sa force
+
+Ctrl + drag | move without snapping
+Ctrl + arrastrar | mover sin ajustar a la rejilla
+Ctrl + glisser | déplacer sans calage
+
+Up / Down | transpose the selection (Shift: an octave)
+Arriba / Abajo | transponer la selección (Shift: una octava)
+Haut / Bas | transposer la sélection (Maj : une octave)
+
+Ctrl+A, Ctrl+D | select all, duplicate
+Ctrl+A, Ctrl+D | seleccionar todo, duplicar
+Ctrl+A, Ctrl+D | tout sélectionner, dupliquer
+
+Q | quantize to the GRID setting
+Q | cuantizar a la rejilla elegida
+Q | quantifier selon la grille choisie
+
+Delete | delete the selection
+Supr | borrar la selección
+Suppr | effacer la sélection
+
+Click a chord in the lane above the notes to correct it.
+Haz clic en un acorde del carril sobre las notas para corregirlo.
+Cliquez sur un accord, au-dessus des notes, pour le corriger.
+
+# Vocals (audio tracks)
+# Voces (pistas de audio)
+# Voix (pistes audio)
+
+The grey line is what was sung, the green line is the tuned result. Choose what to tune to, set Amount, Speed and Flatten, and press APPLY TUNING. Drag a note up or down to choose its pitch yourself. TUNED switches between before and after.
+La línea gris es lo que se cantó y la verde el resultado afinado. Elige a qué afinar, ajusta Cantidad, Velocidad y Aplanar, y pulsa APLICAR. Arrastra una nota arriba o abajo para elegir su tono tú mismo. AFINADA alterna entre antes y después.
+La ligne grise est ce qui a été chanté, la verte le résultat accordé. Choisissez la référence, réglez Quantité, Vitesse et Lissage, puis APPLIQUER. Glissez une note vers le haut ou le bas pour choisir sa hauteur vous-même. ACCORDÉE bascule entre avant et après.
+
+# AI voice
+# Voz con IA
+# Voix IA
+
+AI VOICE turns a take into another voice, from a 10-30 second recording of that voice. The melody and timing stay as sung. Only use your own voice, a singer who agreed to it, or a licensed voice.
+VOZ IA convierte una toma en otra voz, a partir de una grabación de 10 a 30 segundos de esa voz. La melodía y el ritmo quedan como se cantaron. Usa solo tu propia voz, la de un cantante que esté de acuerdo o una voz con licencia.
+VOIX IA transforme une prise en une autre voix, à partir d'un enregistrement de 10 à 30 secondes de cette voix. La mélodie et le rythme restent tels que chantés. N'utilisez que votre propre voix, celle d'un chanteur d'accord, ou une voix sous licence.
+
+# With a MIDI keyboard
+# Con un teclado MIDI
+# Avec un clavier MIDI
+
+1. Select the track to play (or + TRACK > Instrument track).
+1. Elige la pista que vas a tocar (o + PISTA > Pista de instrumento).
+1. Choisissez la piste à jouer (ou + PISTE > Piste d'instrument).
+
+2. Press REC and play. Notes appear on that track. With LOOP on, each pass adds to the last one.
+2. Pulsa REC y toca. Las notas aparecen en esa pista. Con el LOOP activado, cada vuelta se suma a la anterior.
+2. Appuyez sur REC et jouez. Les notes apparaissent sur cette piste. En BOUCLE, chaque passage s'ajoute au précédent.
+
+In the standalone app, turn your keyboard on under AUDIO > MIDI keyboards.
+En la app, activa tu teclado en AUDIO > Teclados MIDI.
+Dans l'app, activez votre clavier sous AUDIO > Claviers MIDI.
+
+# Without a keyboard
+# Sin teclado
+# Sans clavier
+
+Open the KEYS panel and click the keys, or play them from your computer keyboard: A S D F G H J K are the white notes, W E T Y U the black ones.
+Abre el panel TECLAS y haz clic en ellas, o tócalas con el teclado del ordenador: A S D F G H J K son las notas blancas y W E T Y U las negras.
+Ouvrez le panneau CLAVIER et cliquez sur les touches, ou jouez-les au clavier de l'ordinateur : A S D F G H J K pour les notes blanches, W E T Y U pour les noires.
+
+# Drum pads
+# Pads de batería
+# Pads de batterie
+
+Open the PADS panel. Play with the mouse or with 1234 / QWER / ASDF / ZXCV. Right-click a pad to give it your own sample. LOAD LOOP drops in a ready-made groove.
+Abre el panel PADS. Toca con el ratón o con 1234 / QWER / ASDF / ZXCV. Clic derecho en un pad para darle tu propio sample. CARGAR LOOP añade un ritmo ya hecho.
+Ouvrez le panneau PADS. Jouez à la souris ou avec 1234 / QWER / ASDF / ZXCV. Clic droit sur un pad pour lui donner votre sample. CHARGER BOUCLE ajoute un rythme tout prêt.
+
+# Vocals and instruments
+# Voces e instrumentos
+# Voix et instruments
+
++ TRACK > Vocal track opens the EDITOR. Press RECORD TAKE and sing. Use headphones. You can slow the song down with TEMPO while recording: the take is fitted back to the original speed.
++ PISTA > Pista de voz abre el EDITOR. Pulsa GRABAR TOMA y canta. Usa auriculares. Puedes bajar el TEMPO mientras grabas: la toma se ajusta después a la velocidad original.
++ PISTE > Piste de voix ouvre l'ÉDITEUR. Appuyez sur ENREGISTRER et chantez, au casque. Vous pouvez ralentir la chanson avec TEMPO pendant l'enregistrement : la prise est ensuite remise à la vitesse d'origine.
+
+# Channel strip
+# Canal
+# Tranche
+
+- Each track has 4 effect slots, reverb send, pan, fader, mute and solo.
+- Cada pista tiene 4 espacios para efectos, envío a reverb, paneo, fader, silencio y solo.
+- Chaque piste a 4 emplacements d'effets, un envoi de réverb, panoramique, fader, muet et solo.
+
+- SIDECHAIN makes a track duck when another one plays, for example the bass under the kick.
+- El sidechain (Duck) baja una pista cuando suena otra, por ejemplo el bajo con el kick.
+- Le sidechain (Duck) baisse une piste quand une autre joue, par exemple la basse sous le kick.
+
+- MASTER has its own 4 slots and a limiter.
+- El MÁSTER tiene sus propios 4 espacios y un limitador.
+- Le MASTER a ses 4 emplacements et un limiteur.
+
+# Your plugins
+# Tus plugins
+# Vos plugins
+
+AlienCovers loads 64-bit VST3 effects and instruments from {VST3}. Click "+ insert" for an effect. For an instrument, right-click the track and choose VST3 instrument.
+AlienCovers carga efectos e instrumentos VST3 de 64 bits desde {VST3}. Haz clic en "+ efecto" para añadir un efecto. Para un instrumento, haz clic derecho en la pista y elige Instrumento VST3.
+AlienCovers charge les effets et instruments VST3 64 bits depuis {VST3}. Cliquez sur « + effet » pour un effet. Pour un instrument, clic droit sur la piste puis Instrument VST3.
+
+- Audio Units, older VST2 plugins, and VST3s made only for Intel Macs can't be loaded.
+- No se pueden cargar Audio Units, plugins VST2 antiguos ni VST3 hechos solo para Mac con Intel.
+- Les Audio Units, les anciens VST2 et les VST3 réservés aux Mac Intel ne peuvent pas être chargés.
+
+- Older VST2 plugins (.dll) and 32-bit plugins can't be loaded.
+- No se pueden cargar plugins VST2 antiguos (.dll) ni de 32 bits.
+- Les anciens plugins VST2 (.dll) et les plugins 32 bits ne peuvent pas être chargés.
+
+- Plugin settings are saved with the project and used when you export.
+- Los ajustes de los plugins se guardan con el proyecto y se usan al exportar.
+- Les réglages des plugins sont enregistrés avec le projet et utilisés à l'export.
+
+# AlienCovers inside your DAW
+# AlienCovers dentro de tu DAW
+# AlienCovers dans votre DAW
+
+Copy AlienCovers.vst3 to {VST3}, or AlienCovers.component to /Library/Audio/Plug-Ins/Components for Logic Pro and GarageBand, and rescan. It follows your DAW's transport. DRAG MIDI drops the parts onto your DAW's tracks.
+Copia AlienCovers.vst3 en {VST3}, o AlienCovers.component en /Library/Audio/Plug-Ins/Components para Logic Pro y GarageBand, y vuelve a buscar plugins. Sigue la reproducción de tu DAW. ARRASTRAR lleva las partes MIDI a las pistas del DAW.
+Copiez AlienCovers.vst3 dans {VST3}, ou AlienCovers.component dans /Library/Audio/Plug-Ins/Components pour Logic Pro et GarageBand, puis relancez la recherche. Il suit la lecture de votre DAW. GLISSER MIDI dépose les parties sur les pistes du DAW.
+
+Copy the AlienCovers.vst3 folder to {VST3} and rescan. It follows your DAW's transport. DRAG MIDI drops the parts onto your DAW's tracks.
+Copia la carpeta AlienCovers.vst3 en {VST3} y vuelve a buscar plugins. Sigue la reproducción de tu DAW. ARRASTRAR lleva las partes MIDI a las pistas del DAW.
+Copiez le dossier AlienCovers.vst3 dans {VST3}, puis relancez la recherche. Il suit la lecture de votre DAW. GLISSER MIDI dépose les parties sur les pistes du DAW.
+
+# Playback
+# Reproducción
+# Lecture
+
+Space | play / pause
+Espacio | reproducir / pausa
+Espace | lecture / pause
+
+Enter | stop and go back to the start
+Enter | detener y volver al inicio
+Entrée | arrêter et revenir au début
+
+Ctrl+Space | record
+Ctrl+Espacio | grabar
+Ctrl+Espace | enregistrer
+
+Left / Right | one bar back / forward (Shift: 4 bars)
+Izquierda / Derecha | un compás atrás / adelante (Shift: 4 compases)
+Gauche / Droite | une mesure en arrière / en avant (Maj : 4 mesures)
+
+L, K | loop, metronome
+L, K | loop, metrónomo
+L, K | boucle, métronome
+
+# Editing
+# Edición
+# Édition
+
+Ctrl+Z | undo
+Ctrl+Z | deshacer
+Ctrl+Z | annuler
+
+Ctrl+X, Ctrl+D | cut / duplicate the range
+Ctrl+X, Ctrl+D | cortar / duplicar el rango
+Ctrl+X, Ctrl+D | couper / dupliquer la zone
+
+Ctrl+Q | quantize
+Ctrl+Q | cuantizar
+Ctrl+Q | quantifier
+
+Delete | clear the range on the selected track
+Supr | borrar el rango en la pista elegida
+Suppr | effacer la zone sur la piste choisie
+
+Esc | clear the selection
+Esc | quitar la selección
+Échap | annuler la sélection
+
+# Views and tracks
+# Vistas y pistas
+# Vues et pistes
+
+Tab | arrange, mixer, editor
+Tab | arreglo, mezcla, editor
+Tab | arrangement, mixage, éditeur
+
+I, O, P | sound, keys, pads panel
+I, O, P | panel de sonido, teclas, pads
+I, O, P | panneau son, clavier, pads
+
+Up / Down | select a track
+Arriba / Abajo | elegir una pista
+Haut / Bas | choisir une piste
+
+Shift+M, Shift+S | mute / solo it
+Shift+M, Shift+S | silenciarla / solo
+Maj+M, Maj+S | muet / solo
+
+# Project
+# Proyecto
+# Projet
+
+Ctrl+Shift+N, Ctrl+N | new song, new beat
+Ctrl+Shift+N, Ctrl+N | nueva canción, nuevo beat
+Ctrl+Maj+N, Ctrl+N | nouvelle chanson, nouveau beat
+
+Ctrl+O, Ctrl+S | open, save
+Ctrl+O, Ctrl+S | abrir, guardar
+Ctrl+O, Ctrl+S | ouvrir, enregistrer
+
+Ctrl+E, Ctrl+M | export the song, export MIDI
+Ctrl+E, Ctrl+M | exportar la canción, exportar MIDI
+Ctrl+E, Ctrl+M | exporter la chanson, exporter en MIDI
+
+Ctrl+Shift+E | export stems
+Ctrl+Shift+E | exportar stems
+Ctrl+Maj+E | exporter les stems
+
+Ctrl+T | tempo & key
+Ctrl+T | tempo y tonalidad
+Ctrl+T | tempo et ton
+
+F1 | this help
+F1 | esta ayuda
+F1 | cette aide
+
+# No sound
+# No hay sonido
+# Pas de son
+
+Standalone app: press AUDIO at the top (or OUT on the mixer's MASTER), choose your speakers or interface, and play a test sound. Then check that no other track is soloed.
+En la app: pulsa AUDIO arriba (o SALIDA en el MÁSTER de la mezcla), elige tus altavoces o interfaz y reproduce un sonido de prueba. Luego comprueba que ninguna otra pista esté en solo.
+Dans l'app : appuyez sur AUDIO en haut (ou SORTIE sur le MASTER du mixage), choisissez vos haut-parleurs ou votre interface, et jouez un son de test. Vérifiez ensuite qu'aucune autre piste n'est en solo.
+
+# Splitting a song doesn't start
+# La separación no empieza
+# La séparation ne démarre pas
+
+The AI engine isn't installed, or its download was interrupted. Run INSTALL on the start screen again: it continues where it stopped.
+El motor de IA no está instalado o su descarga se interrumpió. Pulsa INSTALAR de nuevo en la pantalla de inicio: continúa donde se quedó.
+Le moteur IA n'est pas installé, ou son téléchargement a été interrompu. Relancez INSTALLER sur l'écran de départ : il reprend là où il s'est arrêté.
+
+# Splitting is slow
+# La separación es lenta
+# La séparation est lente
+
+The Mac's graphics chip does the work, and the processor takes over if it can't. Closing other big apps helps.
+El chip gráfico del Mac hace el trabajo, y el procesador lo sustituye si no puede. Cerrar otras apps grandes ayuda.
+La puce graphique du Mac fait le travail, et le processeur prend le relais si elle ne peut pas. Fermer les autres grosses apps aide.
+
+An NVIDIA card is optional. With one, splitting takes about as long as the song itself. Without one, your processor does the work: about 3 times the length of the song on a fast PC, and longer on an older one.
+La tarjeta NVIDIA es opcional. Con ella, separar tarda más o menos lo que dura la canción. Sin ella, trabaja tu procesador: unas 3 veces la duración de la canción en un PC rápido, y más en uno antiguo.
+Une carte NVIDIA est facultative. Avec elle, la séparation dure à peu près le temps de la chanson. Sans elle, votre processeur fait le travail : environ 3 fois la durée de la chanson sur un PC rapide, et plus sur un ancien.
+
+# My microphone isn't recorded
+# Mi micrófono no se graba
+# Mon micro n'est pas enregistré
+
+AUDIO > Record from, and choose your microphone. macOS also has to allow it: System Settings > Privacy & Security > Microphone > AlienCovers.
+AUDIO > Grabar desde, y elige tu micrófono. macOS también debe permitirlo: Ajustes del Sistema > Privacidad y seguridad > Micrófono > AlienCovers.
+AUDIO > Enregistrer depuis, et choisissez votre micro. macOS doit aussi l'autoriser : Réglages Système > Confidentialité et sécurité > Micro > AlienCovers.
+
+AUDIO > Record from, and choose your microphone. Windows also has to allow it: Settings > Privacy & security > Microphone > Let desktop apps access your microphone.
+AUDIO > Grabar desde, y elige tu micrófono. Windows también debe permitirlo: Configuración > Privacidad y seguridad > Micrófono > Permitir que las aplicaciones de escritorio accedan al micrófono.
+AUDIO > Enregistrer depuis, et choisissez votre micro. Windows doit aussi l'autoriser : Paramètres > Confidentialité et sécurité > Microphone > Autoriser les applications de bureau à accéder au microphone.
+
+# A plugin is missing or won't load
+# Falta un plugin o no carga
+# Un plugin manque ou ne se charge pas
+
+It must be a 64-bit VST3. In the plugin menu, try "Rescan plugin folders" or "Browse".
+Debe ser un VST3 de 64 bits. En el menú de plugins, prueba "Volver a buscar plugins" o "Buscar un archivo".
+Il doit s'agir d'un VST3 64 bits. Dans le menu des plugins, essayez « Relancer la recherche » ou « Parcourir ».
+
+# macOS won't open the app
+# macOS no abre la app
+# macOS n'ouvre pas l'app
+
+# Windows warns about an unknown publisher
+# Windows avisa de un editor desconocido
+# Windows signale un éditeur inconnu
+
+The app isn't signed with an Apple developer account. If you trust where you got it: try to open it once, then System Settings > Privacy & Security > Open Anyway.
+La app no está firmada con una cuenta de desarrollador de Apple. Si confías en su origen: intenta abrirla una vez y ve a Ajustes del Sistema > Privacidad y seguridad > Abrir igualmente.
+L'app n'est pas signée avec un compte développeur Apple. Si vous faites confiance à sa provenance : essayez de l'ouvrir une fois, puis Réglages Système > Confidentialité et sécurité > Ouvrir quand même.
+
+The app isn't code-signed. Choose More info > Run anyway if you trust where you got it.
+La app no tiene firma digital. Elige Más información > Ejecutar de todas formas si confías en su origen.
+L'app n'a pas de signature numérique. Choisissez Informations complémentaires > Exécuter quand même si vous faites confiance à sa provenance.
+
+# Another language
+# Otro idioma
+# Une autre langue
+
+AlienCovers follows your computer's language. To choose another one, press EN / ES / FR at the top, or use FILE > Language.
+AlienCovers usa el idioma de tu equipo. Para elegir otro, pulsa EN / ES / FR arriba, o usa ARCHIVO > Idioma.
+AlienCovers suit la langue de votre ordinateur. Pour en choisir une autre, appuyez sur EN / ES / FR en haut, ou FICHIER > Langue.
+
+# Where are my files?
+# ¿Dónde están mis archivos?
+# Où sont mes fichiers ?
+
+Projects are in Documents/AlienCovers/Songs, exports in Documents/AlienCovers/Exports.
+Los proyectos están en Documentos/AlienCovers/Songs y las exportaciones en Documentos/AlienCovers/Exports.
+Les projets sont dans Documents/AlienCovers/Songs, les exports dans Documents/AlienCovers/Exports.
+
+Projects are in Documents\AlienCovers\Songs, exports in Documents\AlienCovers\Exports.
+Los proyectos están en Documentos\AlienCovers\Songs y las exportaciones en Documentos\AlienCovers\Exports.
+Les projets sont dans Documents\AlienCovers\Songs, les exports dans Documents\AlienCovers\Exports.
+
+Free and open source, for personal and commercial use.
+Gratis y de código abierto, para uso personal y comercial.
+Gratuit et open source, pour un usage personnel et commercial.
+
+# The music you make is yours
+# La música que haces es tuya
+# La musique que vous créez est à vous
+
+The licence covers the software, not your music. You owe nothing for what you create with it.
+La licencia cubre el programa, no tu música. No debes nada por lo que crees con él.
+La licence couvre le logiciel, pas votre musique. Vous ne devez rien pour ce que vous créez avec.
+
+# The software
+# El programa
+# Le logiciel
+
+GNU Affero General Public License, version 3. You may use, share, change and sell it. If you distribute a changed version, or run one as an online service, you must share its source code under the same licence.
+GNU Affero General Public License, versión 3. Puedes usarlo, compartirlo, modificarlo y venderlo. Si distribuyes una versión modificada, o la ofreces como servicio en línea, debes compartir su código fuente con la misma licencia.
+GNU Affero General Public License, version 3. Vous pouvez l'utiliser, le partager, le modifier et le vendre. Si vous distribuez une version modifiée, ou la proposez comme service en ligne, vous devez partager son code source sous la même licence.
+
+# No warranty
+# Sin garantía
+# Aucune garantie
+
+AlienCovers comes with absolutely no warranty, to the extent permitted by law. You use it at your own risk. See LICENSE.txt.
+AlienCovers se ofrece sin ninguna garantía, en la medida en que lo permita la ley. Lo usas bajo tu propio riesgo. Consulta LICENSE.txt.
+AlienCovers est fourni sans aucune garantie, dans les limites permises par la loi. Vous l'utilisez à vos risques. Voir LICENSE.txt.
+
+# Covers and copyright
+# Covers y derechos de autor
+# Reprises et droits d'auteur
+
+A cover is a new recording, but the song itself still belongs to its writers. Releasing one normally needs a mechanical licence, which many distributors can arrange. Videos need permission from the publisher. This isn't legal advice.
+Un cover es una grabación nueva, pero la canción sigue siendo de sus autores. Para publicarlo normalmente hace falta una licencia mecánica, que muchas distribuidoras pueden gestionar. Los vídeos necesitan permiso de la editorial. Esto no es asesoría legal.
+Une reprise est un nouvel enregistrement, mais la chanson appartient toujours à ses auteurs. La publier demande en général une licence mécanique, que beaucoup de distributeurs peuvent obtenir. Les vidéos demandent l'accord de l'éditeur. Ceci n'est pas un conseil juridique.
+
+# Built with
+# Hecho con
+# Réalisé avec
+
+JUCE, Signalsmith Stretch, Demucs, Basic Pitch, CREPE and Seed-VC. See THIRD-PARTY-NOTICES.txt. VST is a trademark of Steinberg Media Technologies GmbH.
+JUCE, Signalsmith Stretch, Demucs, Basic Pitch, CREPE y Seed-VC. Consulta THIRD-PARTY-NOTICES.txt. VST es una marca registrada de Steinberg Media Technologies GmbH.
+JUCE, Signalsmith Stretch, Demucs, Basic Pitch, CREPE et Seed-VC. Voir THIRD-PARTY-NOTICES.txt. VST est une marque déposée de Steinberg Media Technologies GmbH.
+
+## ---------------------------------------------------------------- the audio library's own texts
+OK
+Aceptar
+OK
+
+Audio device type:
+Tipo de dispositivo de audio:
+Type de périphérique audio :
+
+Output:
+Salida:
+Sortie :
+
+Input:
+Entrada:
+Entrée :
+
+Device:
+Dispositivo:
+Périphérique :
+
+Test
+Probar
+Tester
+
+Active output channels:
+Canales de salida activos:
+Canaux de sortie actifs :
+
+Active input channels:
+Canales de entrada activos:
+Canaux d'entrée actifs :
+
+Sample rate:
+Frecuencia de muestreo:
+Fréquence d'échantillonnage :
+
+Audio buffer size:
+Tamaño del búfer de audio:
+Taille du tampon audio :
+
+Active MIDI inputs:
+Entradas MIDI activas:
+Entrées MIDI actives :
+
+Bluetooth MIDI
+MIDI por Bluetooth
+MIDI Bluetooth
+
+Control Panel
+Panel de control
+Panneau de contrôle
+
+Reset Device
+Restablecer dispositivo
+Réinitialiser le périphérique
+
+Audio/MIDI Settings
+Ajustes de audio y MIDI
+Réglages audio et MIDI
+
+(no choices)
+(sin opciones)
+(aucun choix)
+
+## ---------------------------------------------------------------- engine
+## Messages from the AI engine (engine/*.py). Keep this section last.
+The graphics card can't do this one, so the processor takes over (slower)
+La tarjeta gráfica no puede con esta, así que sigue el procesador (más lento)
+La carte graphique n'y arrive pas, le processeur prend le relais (plus lent)
+
+Loading separation model (%1)
+Cargando el modelo de separación (%1)
+Chargement du modèle de séparation (%1)
+
+Separating stems with %1 (this is the slow part)
+Separando los stems con %1 (esta es la parte lenta)
+Séparation des stems avec %1 (c'est la partie lente)
+
+Decoding %1
+Leyendo %1
+Lecture de %1
+
+Loading the stems
+Cargando los stems
+Chargement des stems
+
+This project has no stems to read.
+Este proyecto no tiene stems para leer.
+Ce projet n'a pas de stems à lire.
+
+Writing stems
+Guardando los stems
+Écriture des stems
+
+Detecting tempo and key
+Detectando tempo y tonalidad
+Détection du tempo et du ton
+
+Detecting chords and bar lines
+Detectando acordes y compases
+Détection des accords et des mesures
+
+Skipping %1 (silent)
+Omitiendo %1 (sin sonido)
+%1 ignoré (silencieux)
+
+Transcribing %1
+Transcribiendo %1
+Transcription : %1
+
+Writing MIDI
+Escribiendo el MIDI
+Écriture du MIDI
+
+Done: %1 tracks, %2 BPM, %3
+Listo: %1 pistas, %2 BPM, %3
+Terminé : %1 pistes, %2 BPM, %3
+
+Finding the beat grid and chords
+Buscando el pulso y los acordes
+Recherche du rythme et des accords
+
+This project has no stems to analyse. Analyse the original song again first.
+Este proyecto no tiene stems para analizar. Vuelve a analizar primero la canción original.
+Ce projet n'a pas de stems à analyser. Analysez d'abord à nouveau la chanson originale.
+
+Re-transcribing the vocal melody
+Transcribiendo de nuevo la melodía vocal
+Nouvelle transcription de la mélodie vocale
+
+Reading %1
+Leyendo %1
+Lecture de %1
+
+Not enough beats were found to restyle this song.
+No se encontraron suficientes pulsos para reestilar esta canción.
+Pas assez de temps trouvés pour restyler cette chanson.
+
+Arranging %1 bars of %2 at %3 BPM
+Arreglando %1 compases de %2 a %3 BPM
+Arrangement de %1 mesures de %2 à %3 BPM
+
+Writing the arrangement
+Escribiendo el arreglo
+Écriture de l'arrangement
+
+The AI voice component isn't installed. Install the AI engine again.
+Falta el componente de voz con IA. Instala de nuevo el motor de IA.
+Le composant de voix IA n'est pas installé. Réinstallez le moteur IA.
+
+File not found: %1
+Archivo no encontrado: %1
+Fichier introuvable : %1
+
+The reference voice is too short: give it 10-30 seconds of clean singing.
+La voz de referencia es muy corta: usa de 10 a 30 segundos de canto limpio.
+La voix de référence est trop courte : donnez 10 à 30 secondes de chant propre.
+
+Loading the AI voice models (CPU - this will be slow)
+Cargando los modelos de voz con IA (procesador: será lento)
+Chargement des modèles de voix IA (processeur : ce sera lent)
+
+Loading the AI voice models (%1)
+Cargando los modelos de voz con IA (%1)
+Chargement des modèles de voix IA (%1)
+
+Downloading the AI voice models (first time only)
+Descargando los modelos de voz con IA (solo la primera vez)
+Téléchargement des modèles de voix IA (la première fois seulement)
+
+Converting the voice
+Convirtiendo la voz
+Conversion de la voix
+
+AI voice done
+Voz con IA lista
+Voix IA terminée

@@ -16,12 +16,14 @@ struct DrumPatch
 
 DrumPatch makeDrumPatch (Instrument kit, int note);
 
+struct SynthShape { float tone = 1.0f, attackMul = 1.0f, releaseMul = 1.0f; };   // (outside the class: clang needs it complete)
+
 // One playing note of any built-in instrument. All synthesis is done here, per sample, with
 // no allocation after prepare(). The CoverPlayer owns a fixed pool of these.
 class SynthVoice
 {
 public:
-    struct Shape { float tone = 1.0f, attackMul = 1.0f, releaseMul = 1.0f; };
+    using Shape = SynthShape;
 
     void prepare (double sampleRate);
 

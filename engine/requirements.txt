@@ -11,6 +11,8 @@ torchcrepe==0.0.24
 onnxruntime
 mir-eval
 resampy<0.4.3
+# resampy needs pkg_resources, which setuptools dropped in version 82 (PyTorch alone would bring the newest)
+setuptools<82
 scikit-learn
 scipy
 typing-extensions

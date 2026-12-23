@@ -39,6 +39,8 @@ def progress(frac: float, msg: str):
 
 
 def default_seedvc() -> Path:
+    if sys.platform == "darwin":
+        return Path.home() / "Library/Application Support/AlienCovers/voice/seed-vc"
     local = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
     return Path(local) / "AlienCovers" / "voice" / "seed-vc"
 
@@ -108,7 +110,7 @@ def main() -> int:
 
         seedvc = Path(args.seedvc)
         if not (seedvc / "inference.py").exists():
-            raise RuntimeError("The AI voice component isn't installed. Run \"Install AI Engine.bat\" again.")
+            raise RuntimeError("The AI voice component isn't installed. Install the AI engine again.")
         src, ref, out = Path(args.source).resolve(), Path(args.reference).resolve(), Path(args.out).resolve()
         for p in (src, ref):
             if not p.exists():
@@ -119,7 +121,8 @@ def main() -> int:
 
         ensure_shims(seedvc)
         cuda = torch.cuda.is_available()
-        progress(0.02, f"Loading the AI voice models ({'GPU' if cuda else 'CPU - this will be slow'})")
+        gpu = cuda or (sys.platform == "darwin" and torch.backends.mps.is_available())
+        progress(0.02, f"Loading the AI voice models ({'GPU' if gpu else 'CPU - this will be slow'})")
         with tempfile.TemporaryDirectory() as td:
             # Seed-VC uses at most ~25 s of reference; trim long references to their loudest 25 s
             ref_use = Path(td) / "reference.wav"

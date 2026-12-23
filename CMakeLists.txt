@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.22)
-project(AlienCovers VERSION 0.8.1)
+# Mac: Apple chips only, because the AI engine's packages no longer exist for Intel Macs
+set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS the app opens on")
+set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "Mac processor")
+project(AlienCovers VERSION 0.9.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,13 +29,21 @@ FetchContent_Declare(signalsmith-stretch
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(signalsmith-stretch)
 
+set(ALIENCOVERS_FORMATS VST3 Standalone)
+if(APPLE)
+    list(APPEND ALIENCOVERS_FORMATS AU)   # Logic Pro and GarageBand only load Audio Units
+endif()
+
 juce_add_plugin(AlienCovers
     COMPANY_NAME              "AlienUPP"
     BUNDLE_ID                 "com.alienupp.aliencovers"
     PLUGIN_MANUFACTURER_CODE  Alup
     PLUGIN_CODE               AlCv
-    FORMATS                   VST3 Standalone
+    FORMATS                   ${ALIENCOVERS_FORMATS}
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "AlienCovers records your voice or instrument when you press RECORD."
     PRODUCT_NAME              "AlienCovers"
+    PLIST_TO_MERGE            "<plist><dict><key>CFBundleLocalizations</key><array><string>en</string><string>es</string><string>fr</string></array></dict></plist>"
     ICON_BIG                  "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png"
     IS_SYNTH                  TRUE
     NEEDS_MIDI_INPUT          TRUE
@@ -43,9 +54,10 @@ juce_add_plugin(AlienCovers
     VST3_CATEGORIES           Instrument Synth)
 
 file(GLOB ALIENCOVERS_DRUMS CONFIGURE_DEPENDS Resources/drums/*.flac)   # made by Tools/make_drums.py
-juce_add_binary_data(AlienCoversData SOURCES Resources/logo.png Resources/logo_small.png ${ALIENCOVERS_DRUMS})
+juce_add_binary_data(AlienCoversData SOURCES Resources/logo.png Resources/logo_small.png Resources/lang/strings.txt ${ALIENCOVERS_DRUMS})
 
 target_sources(AlienCovers PRIVATE
+    Source/Language.cpp
     Source/Song.cpp
     Source/SynthVoice.cpp
     Source/DrumSamples.cpp
@@ -97,7 +109,7 @@ target_link_libraries(AlienCovers
 
 # Offline render test for every instrument:  AlienCoversSoundCheck <outDir>
 juce_add_console_app(AlienCoversSoundCheck PRODUCT_NAME "AlienCoversSoundCheck")
-target_sources(AlienCoversSoundCheck PRIVATE Tests/SoundCheck.cpp Source/Song.cpp Source/SynthVoice.cpp Source/DrumSamples.cpp Source/CoverPlayer.cpp
+target_sources(AlienCoversSoundCheck PRIVATE Tests/SoundCheck.cpp Source/Language.cpp Source/Song.cpp Source/SynthVoice.cpp Source/DrumSamples.cpp Source/CoverPlayer.cpp
                Source/EngineRunner.cpp Source/PluginHost.cpp Source/TempoTools.cpp Source/PluginProcessor.cpp Source/TempoMatchView.cpp Source/VocalTuner.cpp Source/PianoRoll.cpp Source/HelpView.cpp Source/StandaloneApp.cpp Source/PluginEditor.cpp)
 target_compile_definitions(AlienCoversSoundCheck PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_PLUGINHOST_VST3=1)
 target_link_libraries(AlienCoversSoundCheck PRIVATE AlienCoversData signalsmith-stretch juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp
@@ -112,7 +124,7 @@ target_link_libraries(AlienCoversTempo PRIVATE signalsmith-stretch juce::juce_au
 
 # Offscreen screenshots of the editor:  AlienCoversShots <outDir> <projectFolder>
 juce_add_console_app(AlienCoversShots PRODUCT_NAME "AlienCoversShots")
-target_sources(AlienCoversShots PRIVATE Tests/Shots.cpp Source/Song.cpp Source/SynthVoice.cpp Source/DrumSamples.cpp Source/CoverPlayer.cpp
+target_sources(AlienCoversShots PRIVATE Tests/Shots.cpp Source/Language.cpp Source/Song.cpp Source/SynthVoice.cpp Source/DrumSamples.cpp Source/CoverPlayer.cpp
                Source/EngineRunner.cpp Source/PluginHost.cpp Source/TempoTools.cpp Source/PluginProcessor.cpp Source/TempoMatchView.cpp Source/VocalTuner.cpp Source/PianoRoll.cpp Source/HelpView.cpp Source/StandaloneApp.cpp Source/PluginEditor.cpp)
 target_compile_definitions(AlienCoversShots PRIVATE JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_PLUGINHOST_VST3=1)
 target_link_libraries(AlienCoversShots PRIVATE AlienCoversData signalsmith-stretch juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp
@@ -120,16 +132,27 @@ target_link_libraries(AlienCoversShots PRIVATE AlienCoversData signalsmith-stret
 
 # Tests every promised feature on a copy of a project (see Tests/ClaimCheck.cpp)
 juce_add_console_app(AlienCoversClaimCheck PRODUCT_NAME "AlienCoversClaimCheck")
-target_sources(AlienCoversClaimCheck PRIVATE Tests/ClaimCheck.cpp Source/Song.cpp Source/SynthVoice.cpp Source/DrumSamples.cpp Source/CoverPlayer.cpp
+target_sources(AlienCoversClaimCheck PRIVATE Tests/ClaimCheck.cpp Source/Language.cpp Source/Song.cpp Source/SynthVoice.cpp Source/DrumSamples.cpp Source/CoverPlayer.cpp
                Source/EngineRunner.cpp Source/PluginHost.cpp Source/TempoTools.cpp Source/PluginProcessor.cpp Source/TempoMatchView.cpp Source/VocalTuner.cpp Source/PianoRoll.cpp Source/HelpView.cpp Source/StandaloneApp.cpp Source/PluginEditor.cpp)
 target_compile_definitions(AlienCoversClaimCheck PRIVATE JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_PLUGINHOST_VST3=1)
 target_link_libraries(AlienCoversClaimCheck PRIVATE AlienCoversData signalsmith-stretch juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp
                       juce::juce_recommended_config_flags)
 
+if(WIN32)   # the video recorders use Windows' own pipes and NVIDIA's encoder
 # Records the demonstration video by driving the real editor (see Tests/DemoVideo.cpp)
 juce_add_console_app(AlienCoversDemo PRODUCT_NAME "AlienCoversDemo")
-target_sources(AlienCoversDemo PRIVATE Tests/DemoVideo.cpp Source/Song.cpp Source/SynthVoice.cpp Source/DrumSamples.cpp Source/CoverPlayer.cpp
+target_sources(AlienCoversDemo PRIVATE Tests/DemoVideo.cpp Source/Language.cpp Source/Song.cpp Source/SynthVoice.cpp Source/DrumSamples.cpp Source/CoverPlayer.cpp
                Source/EngineRunner.cpp Source/PluginHost.cpp Source/TempoTools.cpp Source/PluginProcessor.cpp Source/TempoMatchView.cpp Source/VocalTuner.cpp Source/PianoRoll.cpp Source/HelpView.cpp Source/StandaloneApp.cpp Source/PluginEditor.cpp)
 target_compile_definitions(AlienCoversDemo PRIVATE JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_PLUGINHOST_VST3=1)
 target_link_libraries(AlienCoversDemo PRIVATE AlienCoversData signalsmith-stretch juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp
                       juce::juce_recommended_config_flags)
+
+# Records the vertical promo video (see Tests/PromoVideo.cpp)
+juce_add_console_app(AlienCoversPromo PRODUCT_NAME "AlienCoversPromo")
+target_sources(AlienCoversPromo PRIVATE Tests/PromoVideo.cpp Source/Language.cpp Source/Song.cpp Source/SynthVoice.cpp Source/DrumSamples.cpp Source/CoverPlayer.cpp
+               Source/EngineRunner.cpp Source/PluginHost.cpp Source/TempoTools.cpp Source/PluginProcessor.cpp Source/TempoMatchView.cpp Source/VocalTuner.cpp Source/PianoRoll.cpp Source/HelpView.cpp Source/StandaloneApp.cpp Source/PluginEditor.cpp)
+target_compile_definitions(AlienCoversPromo PRIVATE JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_PLUGINHOST_VST3=1)
+target_link_libraries(AlienCoversPromo PRIVATE AlienCoversData signalsmith-stretch juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp
+                      juce::juce_recommended_config_flags)
+
+endif()

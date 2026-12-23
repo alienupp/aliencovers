@@ -93,12 +93,13 @@ AlienCoversProcessor::AlienCoversProcessor()
                                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       params (*this, nullptr, "PARAMS", createLayout())
 {
+    ac::lang::initialise();
     pendingPads.ensureStorageAllocated (256);
 
     engine.onProgress = [this] (float f, const juce::String& msg)
     {
         engineProgress = f;
-        engineStatus = msg;
+        engineStatus = ac::lang::engineMessage (msg);
     };
     engine.onFinished = [this] (const juce::File& folder)
     {
@@ -106,7 +107,7 @@ AlienCoversProcessor::AlienCoversProcessor()
         juce::String err;
         if (loadSongFolder (folder, err))
         {
-            engineStatus = "Ready: " + song->title;
+            engineStatus = ac::trf ("Ready: %1", song->title);
             if (importQuantize > 0)
             {
                 quantizeRange (-1, 0, song->duration + 1.0, song->gridDivision == 3 ? 1.0 / 3.0 : 0.25, (float) importQuantize);
@@ -114,13 +115,13 @@ AlienCoversProcessor::AlienCoversProcessor()
             }
             importQuantize = 0;
         }
-        else { engineStatus = "Load failed"; engineError = err; }
+        else { engineStatus = TRANS ("Load failed"); engineError = err; }
     };
     engine.onFailed = [this] (const juce::String& err)
     {
         engineBusy = false;
-        engineStatus = "Analysis failed";
-        engineError = err;
+        engineStatus = TRANS ("Analysis failed");
+        engineError = ac::lang::engineMessage (err);
     };
 }
 
@@ -139,7 +140,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout AlienCoversProcessor::create
 {
     using namespace juce;
     AudioProcessorValueTreeState::ParameterLayout l;
-    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "master", 1 }, "Master", NormalisableRange<float> (0.0f, 1.5f), 0.8f));
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "master", 1 }, TRANS ("Master"), NormalisableRange<float> (0.0f, 1.5f), 0.8f));
     l.add (std::make_unique<AudioParameterInt>   (ParameterID { "transpose", 1 }, "Transpose", -12, 12, 0));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "speed", 1 }, "Speed", NormalisableRange<float> (0.5f, 2.0f, 0.0f), 1.0f));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "reference", 1 }, "Original Mix", NormalisableRange<float> (0.0f, 1.0f), 0.0f));
@@ -461,7 +462,7 @@ void AlienCoversProcessor::applyFullMixerState (Song& s, const juce::ValueTree& 
                 else if (auto* ref = slotRef (s, ti, (int) p["slot"])) *ref = restore (p, false);
             }
         }
-        else if (v.hasType ("MASTER"))
+        else if (v.hasType (TRANS ("MASTER")))
         {
             for (auto p : v)
                 if (p.hasType ("PLUGIN"))
@@ -469,7 +470,7 @@ void AlienCoversProcessor::applyFullMixerState (Song& s, const juce::ValueTree& 
         }
     }
     if (! failed.isEmpty())
-        engineError = "Some plugins in this project could not be loaded:\n" + failed.joinIntoString ("\n");
+        engineError = TRANS ("Some plugins in this project could not be loaded:") + "\n" + failed.joinIntoString ("\n");
 }
 
 juce::ValueTree AlienCoversProcessor::fullMixerState() const
@@ -496,7 +497,7 @@ juce::ValueTree AlienCoversProcessor::fullMixerState() const
                 node.appendChild (p, nullptr);
             }
     }
-    juce::ValueTree master ("MASTER");
+    juce::ValueTree master (TRANS ("MASTER"));
     for (int k = 0; k < numInserts; ++k)
         if (auto& slot = s->masterInserts[(size_t) k]; slot != nullptr && slot->instance != nullptr)
         {
@@ -527,7 +528,7 @@ void AlienCoversProcessor::newBeat (double bpm)
 bool AlienCoversProcessor::writeMidi (const juce::File& dest, juce::String& error, bool bake) const
 {
     auto s = song;
-    if (s == nullptr) { error = "No song loaded"; return false; }
+    if (s == nullptr) { error = TRANS ("No song loaded"); return false; }
 
     const int ppq = 960;
     const int transpose = bake ? (int) params.getRawParameterValue ("transpose")->load() : 0;
@@ -567,7 +568,7 @@ bool AlienCoversProcessor::writeMidi (const juce::File& dest, juce::String& erro
 
     dest.deleteFile();
     juce::FileOutputStream out (dest);
-    if (! out.openedOk() || ! mf.writeTo (out)) { error = "Could not write " + dest.getFullPathName(); return false; }
+    if (! out.openedOk() || ! mf.writeTo (out)) { error = ac::trf ("Could not write %1", dest.getFullPathName()); return false; }
     return true;
 }
 
@@ -1211,7 +1212,7 @@ void AlienCoversProcessor::analyse (const juce::File& audioFile, const EngineRun
     engineBusy = true;
     engineProgress = 0;
     engineError = {};
-    engineStatus = "Starting analysis engine...";
+    engineStatus = TRANS ("Starting analysis engine...");
     // the engine writes the notes as played; they are quantized here, so the strength can be changed later
     importQuantize = o.quantize;
     auto raw = o;
@@ -1442,7 +1443,7 @@ void AlienCoversProcessor::setTrackClips (int track, ClipPtr clip, ClipPtr tuned
 bool AlienCoversProcessor::importTake (int track, const juce::File& file, double start, juce::String& error)
 {
     auto s = song;
-    if (s == nullptr || track < 0 || track >= (int) s->tracks.size()) { error = "Pick an audio track first"; return false; }
+    if (s == nullptr || track < 0 || track >= (int) s->tracks.size()) { error = TRANS ("Pick an audio track first"); return false; }
     auto c = std::make_shared<AudioClip>();
     tempo::loadAudio (file, c->audio, c->sampleRate, error);
     if (c->audio.getNumSamples() == 0) return false;
@@ -1459,10 +1460,10 @@ bool AlienCoversProcessor::importTake (int track, const juce::File& file, double
 bool AlienCoversProcessor::startTakeRecording (int track, juce::String& error)
 {
     auto s = song;
-    if (s == nullptr || track < 0 || track >= (int) s->tracks.size()) { error = "Pick an audio track first"; return false; }
+    if (s == nullptr || track < 0 || track >= (int) s->tracks.size()) { error = TRANS ("Pick an audio track first"); return false; }
     if (getTotalNumInputChannels() == 0)
     {
-        error = "No audio input is active. In the standalone app open AUDIO > Record from and choose your microphone; in a DAW, route audio into the AlienCovers track.";
+        error = TRANS ("No audio input is active. In the standalone app open AUDIO > Record from and choose your microphone; in a DAW, route audio into the AlienCovers track.");
         return false;
     }
     stopTakeRecording();
@@ -1474,7 +1475,7 @@ bool AlienCoversProcessor::startTakeRecording (int track, juce::String& error)
     std::unique_ptr<juce::AudioFormatWriter> writer;
     if (stream != nullptr)
         writer.reset (wav.createWriterFor (stream.get(), sampleRate, (unsigned) juce::jlimit (1, 2, getTotalNumInputChannels()), 24, {}, 0));
-    if (writer == nullptr) { error = "Can't write " + takeFile.getFullPathName(); return false; }
+    if (writer == nullptr) { error = ac::trf ("Can't write %1", takeFile.getFullPathName()); return false; }
     stream.release();
     writerThread.startThread();
     auto threaded = std::make_unique<juce::AudioFormatWriter::ThreadedWriter> (writer.release(), writerThread, 1 << 17);
@@ -1561,7 +1562,7 @@ void AlienCoversProcessor::convertVoice (int track, const juce::File& reference,
     if (s == nullptr || track < 0 || track >= (int) s->tracks.size() || voiceBusy.load()) return;
     auto& t = *s->tracks[(size_t) track];
     const auto src = (t.useTuned.load() && t.tunedClip != nullptr) ? t.tunedClip : t.clip;
-    if (src == nullptr) { voiceStatus = "This track has no take to convert"; return; }
+    if (src == nullptr) { voiceStatus = TRANS ("This track has no take to convert"); return; }
 
     // the engine reads a file: write the version being converted (tuned or not), trimmed to the take
     auto dir = takesFolder();
@@ -1574,10 +1575,10 @@ void AlienCoversProcessor::convertVoice (int track, const juce::File& reference,
     voiceTrack = track;
     voiceBusy = true;
     voiceProgress = 0;
-    voiceStatus = "Starting the AI voice engine...";
+    voiceStatus = TRANS ("Starting the AI voice engine...");
 
-    voiceEngine.onProgress = [this] (float f, const juce::String& msg) { voiceProgress = f; voiceStatus = msg; };
-    voiceEngine.onFailed = [this] (const juce::String& e) { voiceBusy = false; voiceStatus = "AI voice failed: " + e; };
+    voiceEngine.onProgress = [this] (float f, const juce::String& msg) { voiceProgress = f; voiceStatus = ac::lang::engineMessage (msg); };
+    voiceEngine.onFailed = [this] (const juce::String& e) { voiceBusy = false; voiceStatus = ac::trf ("AI voice failed: %1", ac::lang::engineMessage (e)); };
     voiceEngine.onFinished = [this, srcStart = src->start] (const juce::File&)
     {
         voiceBusy = false;
@@ -1585,14 +1586,14 @@ void AlienCoversProcessor::convertVoice (int track, const juce::File& reference,
         if (sg == nullptr || voiceTrack < 0 || voiceTrack >= (int) sg->tracks.size()) return;
         auto c = std::make_shared<AudioClip>();
         juce::String e;
-        if (! tempo::loadAudio (voiceOut, c->audio, c->sampleRate, e)) { voiceStatus = "AI voice: " + e; return; }
+        if (! tempo::loadAudio (voiceOut, c->audio, c->sampleRate, e)) { voiceStatus = ac::trf ("AI voice: %1", e); return; }
         c->file = voiceOut;
         c->start = srcStart;
         auto& tr = *sg->tracks[(size_t) voiceTrack];
         // keep the take it came from, so the conversion can be undone
         auto original = tr.voiceSource != nullptr ? tr.voiceSource : tr.clip;
         setTrackClips (voiceTrack, c, nullptr, original);
-        voiceStatus = "AI voice ready";
+        voiceStatus = TRANS ("AI voice ready");
     };
     voiceEngine.startScript ("aliencovers_voice.py",
                              { "--source", in.getFullPathName(), "--reference", reference.getFullPathName(),
@@ -1619,7 +1620,7 @@ void AlienCoversProcessor::restyle (const juce::String& style, const juce::Strin
     engineBusy = true;
     engineProgress = 0;
     engineError = {};
-    engineStatus = "Restyling as " + styleTitle + "...";
+    engineStatus = ac::trf ("Restyling as %1...", styleTitle);
     engine.startArrange (s->folder, out, style, bpm);
 }
 
@@ -1656,7 +1657,7 @@ void AlienCoversProcessor::exportAudio (const juce::File& dest, ExportWhat what,
     if (jobs.empty())
     {
         state->running = false;
-        done (false, "This project has no original stems to export");
+        done (false, TRANS ("This project has no original stems to export"));
         return;
     }
 
@@ -1725,8 +1726,8 @@ void AlienCoversProcessor::exportAudio (const juce::File& dest, ExportWhat what,
         const auto n = jobs.size();
         juce::MessageManager::callAsync ([done, ok, dest, n]
         {
-            done (ok, ok ? "Exported " + juce::String ((int) n) + " file(s) to " + dest.getFullPathName()
-                         : "Export failed or cancelled");
+            done (ok, ok ? ac::trf ("Exported %1 file(s) to %2", (int) n, dest.getFullPathName())
+                         : TRANS ("Export failed or cancelled"));
         });
     });
 }
@@ -1832,7 +1833,7 @@ juce::File AlienCoversProcessor::importIntoProject (const juce::File& f) const
 bool AlienCoversProcessor::loadTrackSample (int track, const juce::File& file, juce::String& error)
 {
     auto s = song;
-    if (s == nullptr || track < 0 || track >= (int) s->tracks.size()) { error = "Select a track first"; return false; }
+    if (s == nullptr || track < 0 || track >= (int) s->tracks.size()) { error = TRANS ("Select a track first"); return false; }
     auto smp = loadSampleFile (importIntoProject (file), error);
     if (smp == nullptr) return false;
 
@@ -1907,7 +1908,7 @@ void AlienCoversProcessor::getStateInformation (juce::MemoryBlock& dest)
     if (auto s = song)
     {
         state.setProperty ("songFolder", s->folder.getFullPathName(), nullptr);
-        state.removeChild (state.getChildWithName ("MIXER"), nullptr);
+        state.removeChild (state.getChildWithName (TRANS ("MIXER")), nullptr);
         state.appendChild (fullMixerState(), nullptr);
     }
     if (auto xml = state.createXml()) copyXmlToBinary (*xml, dest);
@@ -1921,8 +1922,8 @@ void AlienCoversProcessor::setStateInformation (const void* data, int size)
     if (! state.isValid()) return;
 
     const juce::File folder (state["songFolder"].toString());
-    const auto mixer = state.getChildWithName ("MIXER").createCopy();
-    state.removeChild (state.getChildWithName ("MIXER"), nullptr);
+    const auto mixer = state.getChildWithName (TRANS ("MIXER")).createCopy();
+    state.removeChild (state.getChildWithName (TRANS ("MIXER")), nullptr);
     params.replaceState (state);
 
     if (folder.isDirectory())
@@ -1932,6 +1933,6 @@ void AlienCoversProcessor::setStateInformation (const void* data, int size)
     }
 }
 
-juce::AudioProcessorEditor* AlienCoversProcessor::createEditor() { return new AlienCoversEditor (*this); }
+juce::AudioProcessorEditor* AlienCoversProcessor::createEditor() { return new ac::EditorShell (*this); }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new AlienCoversProcessor(); }

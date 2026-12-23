@@ -1,7 +1,7 @@
 # AlienCovers
 
 **Split a song into stems, get a MIDI version of every part, swap the sounds, and finish it in a multitrack DAW.**
-Free and open source, for Windows. Standalone app and VST3 plugin.
+Free and open source, for Windows and Mac, in English, Spanish and French. Standalone app, VST3 and Audio Unit plugin.
 
 [**Download**](https://github.com/alienupp/aliencovers/releases/latest) · [Website](https://alienupp.github.io/aliencovers/) · [Donate on Ko-fi](https://ko-fi.com/alienupp)
 
@@ -21,7 +21,7 @@ Free and open source, for Windows. Standalone app and VST3 plugin.
 - **Extras**: change the tempo or key of whole files in batches, pitch correction, AI voice conversion for voices you
   have the rights to, genre drum loops, and restyling a song in 16 styles (bachata, salsa, reggaeton, house, trap and more).
 
-## Get it
+## Get it on Windows
 
 1. Download the `AlienCovers-Portable` zip from the [Releases page](https://github.com/alienupp/aliencovers/releases/latest) and unzip it anywhere.
 2. Run `AlienCovers.exe`. There's nothing to install.
@@ -32,17 +32,30 @@ Needs 64-bit Windows 10 or 11. An NVIDIA card is optional but much faster. Press
 
 The app isn't code-signed, so Windows may show "unknown publisher". Choose *More info > Run anyway* if you trust the source.
 
-**Uninstall:** delete the app folder and `%LOCALAPPDATA%\AlienCovers`. Your projects are in `Documents\AlienCovers`.
+**Uninstall (Windows):** delete the app folder and `%LOCALAPPDATA%\AlienCovers`. Your projects are in `Documents\AlienCovers`.
+
+## Get it on a Mac
+
+1. Download the `AlienCovers-Mac` zip from the [Releases page](https://github.com/alienupp/aliencovers/releases/latest), open it, and drag `AlienCovers.app` into Applications.
+2. The app isn't signed with an Apple developer account, so macOS blocks it the first time. If you trust the source, try to
+   open it, close the message, then choose *System Settings > Privacy & Security > Open Anyway*.
+3. To split songs, press **INSTALL** on the start screen once. It downloads about 1 GB.
+
+Needs an Apple chip (M1 or newer) and macOS 12, or macOS 14 to split songs. `READ ME FIRST.txt` in the zip explains how to add
+the VST3 and Audio Unit plugins to your DAW.
 
 ## What to expect
 
 - The MIDI is a strong starting point, not a finished score. Dense guitars and keyboards need the most tidying.
 - The key is sometimes named as its relative (F minor shown as Ab major). The notes are the same.
 - A song that changes key gets one main key.
-- An NVIDIA card is optional. On the processor, splitting took about 3 times the length of the song on a fast laptop
+- On Windows, an NVIDIA card is optional. On the processor, splitting took about 3 times the length of the song on a fast laptop
   (Intel i9-13900HX). Older PCs take longer. AMD and Intel graphics aren't used. Everything else runs the same.
 - Only 64-bit VST3 plugins load. VST2 (`.dll`) and 32-bit plugins don't. Plugins run inside the app, so a crashing plugin
   can take it down, and plugin latency isn't compensated.
+- The Mac version is new and has been tested on one Mac so far.
+- The Spanish and French translations haven't been checked by native speakers yet. Corrections are welcome: they're all in
+  [`Resources/lang/strings.txt`](Resources/lang/strings.txt).
 - Time signature is assumed to be 4/4.
 
 ## Support the project
@@ -80,5 +93,7 @@ cmake --build C:\dev\ac-build --config Release --target AlienCovers_Standalone A
 powershell -ExecutionPolicy Bypass -File engine\setup_engine.ps1
 ```
 
-Keep the build folder path short: some tools fail on long Windows paths. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
+On a Mac, install CMake and Apple's command line tools (`xcode-select --install`), then run `bash package/make_mac.sh`.
+
+On Windows, keep the build folder path short: some tools fail on long Windows paths. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
 code layout, tests and packaging.

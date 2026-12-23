@@ -17,14 +17,14 @@ PianoRollView::PianoRollView (AlienCoversEditor& e, AlienCoversProcessor& p) : e
     setWantsKeyboardFocus (true);
 
     trackBox.onChange = [this] { const int id = trackBox.getSelectedId(); if (id > 0) editor.selectTrack (id - 1); };
-    gridBox.addItemList ({ "Grid: off", "Grid: 1/4", "Grid: 1/8", "Grid: 1/16", "Grid: 1/32" }, 1);
+    gridBox.addItemList ({ TRANS ("Grid: off"), TRANS ("Grid: 1/4"), TRANS ("Grid: 1/8"), TRANS ("Grid: 1/16"), TRANS ("Grid: 1/32") }, 1);
     gridBox.setSelectedId (4, juce::dontSendNotification);
     zoomIn.onClick  = [this] { pxPerSec *= 1.4; updateScrollBar(); repaint(); };
     zoomOut.onClick = [this] { pxPerSec = juce::jmax (4.0, pxPerSec / 1.4); updateScrollBar(); repaint(); };
     followButton.setClickingTogglesState (true);
     followButton.setToggleState (true, juce::dontSendNotification);
     quantizeButton.onClick = [this] { quantizeSelected(); };
-    quantizeButton.setTooltip ("Snap the selected notes (or all) to the grid (Q)");
+    quantizeButton.setTooltip (TRANS ("Snap the selected notes (or all) to the grid (Q)"));
     hint.setFont (juce::FontOptions (12.0f));
     hint.setColour (juce::Label::textColourId, col::dim);
     hint.setMinimumHorizontalScale (0.6f);
@@ -33,9 +33,9 @@ PianoRollView::PianoRollView (AlienCoversEditor& e, AlienCoversProcessor& p) : e
     status.setMinimumHorizontalScale (0.6f);
 
     // tuner (audio tracks)
-    modeBox.addItemList ({ "Tune to the melody", "Tune to the key", "Tune to nearest note" }, 1);
+    modeBox.addItemList ({ TRANS ("Tune to the melody"), TRANS ("Tune to the key"), TRANS ("Tune to nearest note") }, 1);
     modeBox.onChange = [this] { if (auto* t = track()) { t->tune.mode = modeBox.getSelectedId() - 1; tuneChanged(); } };
-    guideBox.onChange = [this] { if (auto* t = track()) { t->tune.guideTrack = guideBox.getText(); tuneChanged(); } };
+    guideBox.onChange = [this] { if (auto* t = track()) { if (const int i = guideBox.getSelectedId() - 1; i >= 0 && i < (int) song->tracks.size()) { t->tune.guideTrack = song->tracks[(size_t) i]->name; tuneChanged(); } } };
     auto setupSlider = [this] (juce::Slider& s, double lo, double hi, const juce::String& tip, std::function<void (double)> write)
     {
         s.setSliderStyle (juce::Slider::LinearHorizontal);
@@ -46,29 +46,29 @@ PianoRollView::PianoRollView (AlienCoversEditor& e, AlienCoversProcessor& p) : e
         s.setColour (juce::Slider::trackColourId, col::accent2);
         s.onValueChange = [this, &s, write] { write (s.getValue()); tuneChanged(); };
     };
-    setupSlider (amount, 0, 1, "AMOUNT: how far each note moves onto its target (100% = exactly on pitch)",
+    setupSlider (amount, 0, 1, TRANS ("AMOUNT: how far each note moves onto its target (100% = exactly on pitch)"),
                  [this] (double v) { if (auto* t = track()) t->tune.amount = (float) v; });
-    setupSlider (speed, 0, 0.2, "SPEED: seconds to glide into the corrected pitch (0 = hard / robotic, 0.05-0.1 = natural)",
+    setupSlider (speed, 0, 0.2, TRANS ("SPEED: seconds to glide into the corrected pitch (0 = hard / robotic, 0.05-0.1 = natural)"),
                  [this] (double v) { if (auto* t = track()) t->tune.speed = (float) v; });
-    setupSlider (flatten, 0, 1, "FLATTEN: how much wobble and vibrato inside each note is evened out",
+    setupSlider (flatten, 0, 1, TRANS ("FLATTEN: how much wobble and vibrato inside each note is evened out"),
                  [this] (double v) { if (auto* t = track()) t->tune.flatten = (float) v; });
-    amount.textFromValueFunction  = [] (double v) { return "Amount " + juce::String (juce::roundToInt (v * 100)) + "%"; };
-    speed.textFromValueFunction   = [] (double v) { return "Speed " + juce::String (juce::roundToInt (v * 1000)) + " ms"; };
-    flatten.textFromValueFunction = [] (double v) { return "Flatten " + juce::String (juce::roundToInt (v * 100)) + "%"; };
+    amount.textFromValueFunction  = [] (double v) { return trf ("Amount %1%", juce::roundToInt (v * 100)); };
+    speed.textFromValueFunction   = [] (double v) { return trf ("Speed %1 ms", juce::roundToInt (v * 1000)); };
+    flatten.textFromValueFunction = [] (double v) { return trf ("Flatten %1%", juce::roundToInt (v * 100)); };
     formants.onClick = [this] { if (auto* t = track()) { t->tune.formants = formants.getToggleState(); tuneChanged(); } };
     applyButton.setColour (juce::TextButton::buttonColourId, col::accent.withAlpha (0.25f));
     applyButton.onClick = [this] { applyTuning(); };
     abButton.setClickingTogglesState (true);
-    abButton.setTooltip ("Hear the tuned take (on) or the original (off)");
+    abButton.setTooltip (TRANS ("Hear the tuned take (on) or the original (off)"));
     abButton.onClick = [this] { if (auto* t = track()) { t->useTuned = abButton.getToggleState(); proc.mixerDirty = true; repaint(); } };
     voiceButton.onClick = [this] { showVoiceDialog(); };
-    voiceButton.setTooltip ("Turn this take into another voice (one you have the rights to)");
+    voiceButton.setTooltip (TRANS ("Turn this take into another voice (one you have the rights to)"));
     importButton.onClick = [this] { importTake(); };
     recordButton.setClickingTogglesState (true);
     recordButton.setColour (juce::TextButton::buttonOnColourId, col::warn);
     recordButton.onClick = [this] { toggleRecord(); };
     monitorButton.setClickingTogglesState (true);
-    monitorButton.setTooltip ("Hear the input while recording (use headphones)");
+    monitorButton.setTooltip (TRANS ("Hear the input while recording (use headphones)"));
     monitorButton.onClick = [this] { proc.monitorInput = monitorButton.getToggleState(); };
 
     for (juce::Component* c : { (juce::Component*) &trackBox, (juce::Component*) &gridBox, (juce::Component*) &zoomIn,
@@ -144,8 +144,8 @@ void PianoRollView::refresh()
         for (int i = 0; i < (int) song->tracks.size(); ++i)
         {
             auto& t = *song->tracks[(size_t) i];
-            trackBox.addItem ((t.isAudio ? "[audio] " : "") + t.name, i + 1);
-            if (! t.isAudio && ! t.isDrums) guideBox.addItem (t.name, i + 1);
+            trackBox.addItem ((t.isAudio ? "[audio] " : "") + lang::trackLabel (t.name), i + 1);
+            if (! t.isAudio && ! t.isDrums) guideBox.addItem (lang::trackLabel (t.name), i + 1);
         }
     if (song != nullptr && trackIndex < 0) trackIndex = editor.getSelectedTrack();
     trackBox.setSelectedId (trackIndex + 1, juce::dontSendNotification);
@@ -183,15 +183,15 @@ void PianoRollView::syncTunerControls()
     auto* t = track();
     if (t == nullptr || ! audio)
     {
-        hint.setText (t == nullptr ? "Pick a track" : "Double-click: add / delete a note.  Drag: move (edge: length).  Alt-drag: velocity.  "
-                                                    "Del, Up/Down (Shift: octave), Ctrl+D duplicate, Q quantize.  Click a chord to change it.",
+        hint.setText (t == nullptr ? juce::String (TRANS ("Pick a track")) : ui::keys (TRANS ("Double-click: add / delete a note.  Drag: move (edge: length).  Alt-drag: velocity.  "
+                                                    "Del, Up/Down (Shift: octave), Ctrl+D duplicate, Q quantize.  Click a chord to change it.")),
                       juce::dontSendNotification);
         return;
     }
     modeBox.setSelectedId (t->tune.mode + 1, juce::dontSendNotification);
     const int g = song->trackIndex (t->tune.guideTrack);
     if (g >= 0) guideBox.setSelectedId (g + 1, juce::dontSendNotification);
-    else guideBox.setText (t->tune.guideTrack.isNotEmpty() ? t->tune.guideTrack : juce::String ("(no melody track)"), juce::dontSendNotification);
+    else guideBox.setText (t->tune.guideTrack.isNotEmpty() ? lang::trackLabel (t->tune.guideTrack) : juce::String (TRANS ("(no melody track)")), juce::dontSendNotification);
     amount.setValue (t->tune.amount, juce::dontSendNotification);
     speed.setValue (t->tune.speed, juce::dontSendNotification);
     flatten.setValue (t->tune.flatten, juce::dontSendNotification);
@@ -199,8 +199,8 @@ void PianoRollView::syncTunerControls()
     abButton.setToggleState (t->useTuned.load(), juce::dontSendNotification);
     abButton.setEnabled (t->tunedClip != nullptr);
     guideBox.setEnabled (t->tune.mode == TuneSettings::followMelody);
-    hint.setText (t->clip == nullptr ? "No take yet: IMPORT TAKE (a WAV/MP3 of the vocal) or RECORD TAKE from your microphone."
-                                     : "Drag a note up/down to choose its pitch by hand (right-click: automatic).  Grey line: as sung, green: tuned.",
+    hint.setText (t->clip == nullptr ? TRANS ("No take yet: IMPORT TAKE (a WAV/MP3 of the vocal) or RECORD TAKE from your microphone.")
+                                     : TRANS ("Drag a note up/down to choose its pitch by hand (right-click: automatic).  Grey line: as sung, green: tuned."),
                   juce::dontSendNotification);
 }
 
@@ -280,11 +280,12 @@ void PianoRollView::resized()
     {
         bar2 = b.removeFromTop (30);
         auto r = bar2;
-        modeBox.setBounds (r.removeFromLeft (170).reduced (0, 2));
+        const int less = juce::jlimit (0, 24, (1150 - r.getWidth()) / 5);   // small windows: room for AI VOICE and the status
+        modeBox.setBounds (r.removeFromLeft (170 - less).reduced (0, 2));
         r.removeFromLeft (4);
-        guideBox.setBounds (r.removeFromLeft (150).reduced (0, 2));
+        guideBox.setBounds (r.removeFromLeft (150 - less).reduced (0, 2));
         r.removeFromLeft (8);
-        for (auto* s : { &amount, &speed, &flatten }) { s->setBounds (r.removeFromLeft (110).reduced (0, 6)); r.removeFromLeft (4); }
+        for (auto* s : { &amount, &speed, &flatten }) { s->setBounds (r.removeFromLeft (110 - less).reduced (0, 6)); r.removeFromLeft (4); }
         formants.setBounds (r.removeFromLeft (130));
         applyButton.setBounds (r.removeFromLeft (110).reduced (0, 2));
         r.removeFromLeft (4);
@@ -412,7 +413,7 @@ void PianoRollView::paint (juce::Graphics& g)
             else if (track()->clip != nullptr)
             {
                 g.setColour (col::dim);
-                g.drawText (analysing ? "Analysing the pitch of the take..." : "", grid, juce::Justification::centred);
+                g.drawText (analysing ? TRANS ("Analysing the pitch of the take...") : "", grid, juce::Justification::centred);
             }
         }
 
@@ -578,7 +579,7 @@ void PianoRollView::duplicateSelected()
 void PianoRollView::showChordMenu (int chordIndex, double time)
 {
     juce::PopupMenu m;
-    m.addSectionHeader (chordIndex >= 0 ? "Chord: " + song->chords[(size_t) chordIndex].name : "Add a chord change here");
+    m.addSectionHeader (chordIndex >= 0 ? trf ("Chord: %1", song->chords[(size_t) chordIndex].name) : TRANS ("Add a chord change here"));
     static const char* roots[12] = { "C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" };
     static const char* qualityLabel[7] = { "major", "minor", "7", "m7", "maj7", "dim", "sus4" };
     auto setChord = [this, chordIndex, time] (const juce::String& name)
@@ -595,14 +596,14 @@ void PianoRollView::showChordMenu (int chordIndex, double time)
         for (int q = 0; q < chordQualities().size(); ++q)
         {
             const auto name = juce::String (roots[r]) + chordQualities()[q];
-            sub.addItem (name + "   (" + qualityLabel[q] + ")", [setChord, name] { setChord (name); });
+            sub.addItem (name + "   (" + TRANS (qualityLabel[q]) + ")", [setChord, name] { setChord (name); });
         }
         m.addSubMenu (roots[r], sub);
     }
     m.addSeparator();
-    m.addItem ("No chord (-)", [setChord] { setChord ("-"); });
+    m.addItem (TRANS ("No chord (-)"), [setChord] { setChord ("-"); });
     if (chordIndex >= 0)
-        m.addItem ("Remove this chord change", [this, chordIndex]
+        m.addItem (TRANS ("Remove this chord change"), [this, chordIndex]
         {
             auto chords = song->chords;
             chords.erase (chords.begin() + chordIndex);
@@ -835,7 +836,7 @@ void PianoRollView::analyseIfNeeded()
             float lo = 127, hi = 0;
             for (auto& n : pt->notes) { lo = juce::jmin (lo, n.pitch); hi = juce::jmax (hi, n.pitch); }
             if (hi > lo) topPitch = juce::jmin (127.0f, hi + 5.0f);
-            status.setText (juce::String ((int) pt->notes.size()) + " sung notes", juce::dontSendNotification);
+            status.setText (trf ("%1 sung notes", (int) pt->notes.size()), juce::dontSendNotification);
             repaint();
         });
     });
@@ -904,7 +905,7 @@ void PianoRollView::applyTuning()
             proc.setTrackClips (ti, clip, withFile, voiceSrc);
             if (auto* tr = track()) tr->useTuned = true;
             tuningStale = false;
-            status.setText (err.isEmpty() ? "Tuning applied" : err, juce::dontSendNotification);
+            status.setText (err.isEmpty() ? TRANS ("Tuning applied") : err, juce::dontSendNotification);
             syncTunerControls();
             repaint();
         });
@@ -913,7 +914,7 @@ void PianoRollView::applyTuning()
 
 void PianoRollView::importTake()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Import a vocal take (it starts where the playhead is)", juce::File(),
+    chooser = std::make_unique<juce::FileChooser> (TRANS ("Import a vocal take (it starts where the playhead is)"), juce::File(),
                                                    "*.wav;*.mp3;*.flac;*.aif;*.aiff;*.ogg");
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc)
     {
@@ -950,31 +951,31 @@ void PianoRollView::toggleRecord()
 void PianoRollView::showVoiceDialog()
 {
     auto* t = track();
-    if (t == nullptr || t->clip == nullptr) { editor.showMessage ("Import or record a take first"); return; }
-    chooser = std::make_unique<juce::FileChooser> ("Choose the target voice: 10-30 s of clean singing (WAV/MP3)", juce::File(),
+    if (t == nullptr || t->clip == nullptr) { editor.showMessage (TRANS ("Import or record a take first")); return; }
+    chooser = std::make_unique<juce::FileChooser> (TRANS ("Choose the target voice: 10-30 s of clean singing (WAV/MP3)"), juce::File(),
                                                    "*.wav;*.mp3;*.flac;*.aif;*.aiff;*.ogg");
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc)
     {
         const auto ref = fc.getResult();
         if (! ref.existsAsFile()) return;
-        auto* w = new juce::AlertWindow ("AI voice",
-            "Converts this take to the voice in \"" + ref.getFileName() + "\". The melody, timing and words stay as sung.\n\n"
+        auto* w = new juce::AlertWindow (TRANS ("AI voice"),
+            trf ("Converts this take to the voice in \"%1\". The melody, timing and words stay as sung.\n\n"
             "Only use a voice you have the right to use: your own, a singer who gave you permission, or a voice licensed "
-            "for commercial use. Never use an artist's voice (for example from their songs) without permission.",
+            "for commercial use. Never use an artist's voice (for example from their songs) without permission.", ref.getFileName()),
             juce::MessageBoxIconType::WarningIcon, this);
-        w->addComboBox ("rights", { "Choose...", "It is my own voice", "The singer gave me permission", "The voice is licensed for commercial use" },
-                        "Rights to this voice");
-        w->addComboBox ("quality", { "Draft (fast)", "Standard", "High (slow)" }, "Quality");
+        w->addComboBox ("rights", { TRANS ("Choose..."), TRANS ("It is my own voice"), TRANS ("The singer gave me permission"), TRANS ("The voice is licensed for commercial use") },
+                        TRANS ("Rights to this voice"));
+        w->addComboBox ("quality", { TRANS ("Draft (fast)"), TRANS ("Standard"), TRANS ("High (slow)") }, TRANS ("Quality"));
         w->getComboBoxComponent ("quality")->setSelectedItemIndex (1);
-        w->addTextEditor ("semis", "0", "Pitch shift for the new voice (semitones, e.g. +12 / -12 for another register)");
-        w->addButton ("CONVERT", 1, juce::KeyPress (juce::KeyPress::returnKey));
-        w->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+        w->addTextEditor ("semis", "0", TRANS ("Pitch shift for the new voice (semitones, e.g. +12 / -12 for another register)"));
+        w->addButton (TRANS ("CONVERT"), 1, juce::KeyPress (juce::KeyPress::returnKey));
+        w->addButton (TRANS ("Cancel"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
         w->enterModalState (true, juce::ModalCallbackFunction::create ([this, w, ref] (int r)
         {
             if (r != 1) return;
             if (w->getComboBoxComponent ("rights")->getSelectedItemIndex() <= 0)
             {
-                editor.showMessage ("AI voice needs you to confirm you have the rights to that voice.");
+                editor.showMessage (TRANS ("AI voice needs you to confirm you have the rights to that voice."));
                 return;
             }
             static const int steps[] = { 15, 30, 60 };
@@ -1000,14 +1001,14 @@ void PianoRollView::timerCallback()
         auto* t = track();
         if (t != nullptr && t->clip != nullptr && analysedClip != t->clip.get() && ! analysing) { pitch.reset(); analyseIfNeeded(); }
         recordButton.setToggleState (proc.takeRecording.load(), juce::dontSendNotification);
-        applyButton.setButtonText (rendering ? "TUNING " + juce::String (juce::roundToInt (renderProgress.load() * 100)) + "%" : juce::String ("APPLY TUNING"));
+        applyButton.setButtonText (rendering ? trf ("TUNING %1%", juce::roundToInt (renderProgress.load() * 100)) : juce::String (TRANS ("APPLY TUNING")));
         applyButton.setColour (juce::TextButton::buttonColourId, tuningStale ? col::accent.withAlpha (0.55f) : col::accent.withAlpha (0.2f));
         if (proc.voiceBusy.load())
-            status.setText ("AI voice " + juce::String (juce::roundToInt (proc.voiceProgress.load() * 100)) + "%: " + proc.voiceStatus, juce::dontSendNotification);
-        else if (proc.voiceStatus.isNotEmpty() && ! status.getText().startsWith ("Tuning"))
+            status.setText (trf ("AI voice %1%: %2", juce::roundToInt (proc.voiceProgress.load() * 100), proc.voiceStatus), juce::dontSendNotification);
+        else if (proc.voiceStatus.isNotEmpty() && status.getText() != TRANS ("Tuning applied"))
             status.setText (proc.voiceStatus, juce::dontSendNotification);
         if (proc.takeRecording.load())
-            status.setText ("Recording...  input " + juce::String (juce::Decibels::gainToDecibels (proc.inputLevel.exchange (0.0f)), 1) + " dB",
+            status.setText (trf ("Recording...  input %1 dB", juce::String (juce::Decibels::gainToDecibels (proc.inputLevel.exchange (0.0f)), 1)),
                             juce::dontSendNotification);
     }
     repaint();

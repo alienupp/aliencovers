@@ -19,6 +19,8 @@ public:
 
     void addFiles (const juce::Array<juce::File>&);
     void setReference (const juce::File&);
+    void takeOver (TempoMatchView& old);   // same files and settings (the editor was rebuilt in another language)
+    bool isBusy() const;                   // analysing or exporting
     void togglePreview();   // Space: preview the selected file with the changes
 
     void paint (juce::Graphics&) override;
@@ -81,16 +83,16 @@ private:
     juce::Viewport viewport;
     int selected = -1;
 
-    juce::TextButton backButton { "BACK" }, addButton { "ADD AUDIO FILES" }, referenceButton { "MATCH A SONG..." },
-                     minusButton { "-" }, plusButton { "+" }, keepTempoButton { "KEEP TEMPO" },
+    juce::TextButton backButton { TRANS ("BACK") }, addButton { TRANS ("ADD AUDIO FILES") }, referenceButton { TRANS ("MATCH A SONG...") },
+                     minusButton { "-" }, plusButton { "+" }, keepTempoButton { TRANS ("KEEP TEMPO") },
                      shiftDown { "-" }, shiftUp { "+" },
-                     previewButton { "PREVIEW" }, exportButton { "EXPORT ALL" },
-                     folderButton { "CHANGE" }, openFolderButton { "OPEN FOLDER" };
+                     previewButton { TRANS ("PREVIEW") }, exportButton { TRANS ("EXPORT ALL") },
+                     folderButton { TRANS ("CHANGE") }, openFolderButton { TRANS ("OPEN FOLDER") };
     juce::Label targetLabel, targetValue, keyLabel, shiftValue, referenceLabel, folderLabel, statusLabel;
     juce::ComboBox keyBox;
-    juce::ToggleButton keepPitch { "Keep pitch while changing tempo (off = turntable: speed and pitch move together)" },
-                       keepFormants { "Natural vocals when changing key (keep formants)" },
-                       refTempo { "its tempo" }, refKey { "its key" };
+    juce::ToggleButton keepPitch { TRANS ("Keep pitch while changing tempo (off = turntable: speed and pitch move together)") },
+                       keepFormants { TRANS ("Natural vocals when changing key (keep formants)") },
+                       refTempo { TRANS ("its tempo") }, refKey { TRANS ("its key") };
 
     double target = 0;   // 0 = keep each file's tempo
     int shift = 0;

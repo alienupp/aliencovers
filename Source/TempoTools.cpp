@@ -1,4 +1,5 @@
 #include "TempoTools.h"
+#include "Language.h"
 #include <juce_dsp/juce_dsp.h>
 #include <signalsmith-stretch/signalsmith-stretch.h>
 
@@ -9,8 +10,8 @@ bool loadAudio (const juce::File& f, juce::AudioBuffer<float>& dest, double& sr,
     juce::AudioFormatManager fm;
     fm.registerBasicFormats();
     std::unique_ptr<juce::AudioFormatReader> r (fm.createReaderFor (f));
-    if (r == nullptr) { error = "Can't read " + f.getFileName() + " (use WAV, MP3, FLAC, OGG or AIFF)"; return false; }
-    if (r->lengthInSamples > (juce::int64) (r->sampleRate * 60 * 20)) { error = f.getFileName() + " is longer than 20 minutes"; return false; }
+    if (r == nullptr) { error = ac::trf ("Can't read %1 (use WAV, MP3, FLAC, OGG or AIFF)", f.getFileName()); return false; }
+    if (r->lengthInSamples > (juce::int64) (r->sampleRate * 60 * 20)) { error = ac::trf ("%1 is longer than 20 minutes", f.getFileName()); return false; }
     const int ch = juce::jlimit (1, 2, (int) r->numChannels);
     dest.setSize (ch, (int) r->lengthInSamples);
     r->read (&dest, 0, (int) r->lengthInSamples, 0, true, ch > 1);
@@ -189,7 +190,7 @@ Key parseKey (const juce::String& text)
     if (t.length() > 1 && (t[1] == '#' || t[1] == L'♯')) { ++root; ++i; }
     else if (t.length() > 1 && (t[1] == 'b' || t[1] == L'♭')) { --root; ++i; }   // "bb" = B flat, "eb" = E flat
     const auto rest = t.substring (i);
-    const bool minor = rest.startsWith ("min") || rest == "m" || rest.startsWith ("m ") || (rest.startsWith ("m") && ! rest.startsWith ("maj"));
+    const bool minor = rest.startsWith ("min") || rest == "m" || rest.startsWith ("m ") || (rest.startsWith ("m") && ! rest.startsWith ("ma"));
     return { (root + 12) % 12, minor };
 }
 
@@ -373,11 +374,11 @@ bool writeWav (const juce::File& f, const juce::AudioBuffer<float>& b, double sr
         juce::WavAudioFormat wav;
         std::unique_ptr<juce::AudioFormatWriter> w;
         if (stream != nullptr) w.reset (wav.createWriterFor (stream.get(), sr, (unsigned) b.getNumChannels(), 24, {}, 0));
-        if (w == nullptr) { error = "Can't write " + f.getFullPathName(); return false; }
+        if (w == nullptr) { error = ac::trf ("Can't write %1", f.getFullPathName()); return false; }
         stream.release();
-        if (! w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples())) { error = "Write failed: " + f.getFullPathName(); return false; }
+        if (! w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples())) { error = ac::trf ("Write failed: %1", f.getFullPathName()); return false; }
     }
-    if (! tmp.moveFileTo (f)) { error = "Can't replace " + f.getFullPathName() + " (is it open in another program?)"; tmp.deleteFile(); return false; }
+    if (! tmp.moveFileTo (f)) { error = ac::trf ("Can't replace %1 (is it open in another program?)", f.getFullPathName()); tmp.deleteFile(); return false; }
     return true;
 }
 

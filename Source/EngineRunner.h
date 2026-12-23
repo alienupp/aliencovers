@@ -4,6 +4,13 @@
 #include <juce_events/juce_events.h>
 #include <functional>
 
+// For texts and small differences; whole blocks use #if JUCE_MAC.
+#if JUCE_MAC
+inline constexpr bool onMac = true;
+#else
+inline constexpr bool onMac = false;
+#endif
+
 // Runs the analysis engine (stems + MIDI) as a separate process so heavy ML work never touches
 // the DAW's audio thread or memory. Callbacks are delivered on the message thread.
 class EngineRunner : private juce::Thread
@@ -37,7 +44,9 @@ public:
     // Command used to launch the engine ({exe} or {python, script}); empty if none was found.
     static juce::StringArray findEngineCommand (juce::String& description);
     static juce::File songsFolder();
-    static juce::File findInstaller();   // "Install AI Engine.bat" of this copy of the app; File() if missing
+    static juce::File dataFolder();      // where the installer puts the engine
+    static juce::File findInstaller();   // "Install AI Engine.bat" (.command on a Mac) of this copy of the app; File() if missing
+    static bool runInstaller();          // opens it in a window of its own
 
 private:
     void run() override;

@@ -1,4 +1,4 @@
-# Exact versions the engine was tested with (Python 3.12, Windows). Used by setup_engine.ps1.
+# Exact versions the engine was tested with (Python 3.12). Used by setup_engine.ps1 and setup_engine.sh.
 certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.2
@@ -48,6 +48,7 @@ retrying==1.4.2
 safetensors==0.8.0
 scikit-learn==1.9.1
 scipy==1.18.1
+setuptools==78.1.0
 six==1.17.0
 soundfile==0.14.0
 soxr==1.1.0

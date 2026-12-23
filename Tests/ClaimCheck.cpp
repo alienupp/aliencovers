@@ -1,7 +1,8 @@
 // Checks what AlienCovers promises, through the real processor, on a COPY of an analysed project.
-//   AlienCoversClaimCheck stems|edit|record|export|vst <projectCopy> <workDir>
+//   AlienCoversClaimCheck stems|edit|record|export|vst|lang <projectCopy> <workDir>
 //   AlienCoversClaimCheck truth <workDir> [drum kit name]     writes a test song with a known tempo, key and notes
 #include "../Source/PluginProcessor.h"
+#include "../Source/PluginEditor.h"
 #include "../Source/TempoTools.h"
 #include "../Source/VocalTuner.h"
 #include <iostream>
@@ -450,6 +451,7 @@ static void testVst (AlienCoversProcessor& p)
     const auto& files = p.pluginHost.installedPlugins (true);
     check (files.size() > 0, "finds the installed VST3 plugins", juce::String (files.size()));
     juce::File span; for (auto& f : files) if (f.getFileName() == "SPAN.vst3") span = f;
+    if (span == juce::File()) for (auto& f : files) if (f.getFileName() == "TestGain.vst3") span = f;   // (a plain effect, for computers without SPAN)
     if (span == juce::File()) { std::cout << "SKIP  SPAN isn't installed" << std::endl; return; }
     auto types = p.pluginHost.typesIn (span);
     juce::String err;
@@ -585,11 +587,79 @@ static void writeDemoSong (const juce::File& out)
     p.getSong()->folder.deleteRecursively();   // the beat project this just created
 }
 
+// Run with ALIENCOVERS_LANG=fr, as on a French computer.
+static void testLanguages (AlienCoversProcessor& p)
+{
+    namespace lang = ac::lang;
+    const auto wait = [] (int ms) { juce::MessageManager::getInstance()->runDispatchLoopUntil (ms); };
+    check (lang::preference() == "auto" && lang::current() == "fr", "follows the computer's language", lang::current());
+    check (TRANS ("Drop a song here") == juce::String::fromUTF8 ("D\xc3\xa9posez une chanson ici"), "accents come through", TRANS ("Drop a song here"));
+
+    ac::EditorShell shell (p);
+    shell.addToDesktop (0); shell.setVisible (true); wait (300);
+    std::function<void (juce::Component&, std::function<void (juce::Component&)>)> each = [&each] (juce::Component& c, std::function<void (juce::Component&)> fn)
+    { fn (c); for (auto* k : c.getChildren()) each (*k, fn); };
+    // Text that still has another translation was not translated.
+    const auto leftovers = [&]
+    {
+        juce::StringArray left; int seen = 0;
+        each (shell, [&] (juce::Component& c)
+        {
+            juce::StringArray texts;
+            if (auto* b = dynamic_cast<juce::Button*> (&c)) texts.add (b->getButtonText());
+            if (auto* l = dynamic_cast<juce::Label*> (&c)) texts.add (l->getText());
+            if (auto* t = dynamic_cast<juce::TooltipClient*> (&c)) texts.add (t->getTooltip());
+            if (auto* b = dynamic_cast<juce::ComboBox*> (&c)) for (int i = 0; i < b->getNumItems(); ++i) texts.add (b->getItemText (i));
+            for (auto& t : texts) if (t.isNotEmpty()) { ++seen; if (juce::translate (t) != t) left.addIfNotAlreadyThere (t); }
+        });
+        return juce::String (left.size()) + " of " + juce::String (seen) + (left.isEmpty() ? "" : ": " + left.joinIntoString (" / "));
+    };
+    const auto has = [&] (const juce::String& text) { bool yes = false; each (shell, [&] (juce::Component& c) { if (auto* b = dynamic_cast<juce::Button*> (&c)) yes = yes || b->getButtonText() == text; }); return yes; };
+    check (has ("FICHIER"), "French buttons"); check (leftovers().startsWith ("0 of"), "nothing left in English (French)", leftovers());
+
+    shell.inner().selectTrack (3);
+    shell.inner().openInEditor (3);
+    auto* before = &shell.inner();
+    lang::setPreference ("es"); wait (400);
+    check (&shell.inner() != before && has ("ARCHIVO") && ! has ("FICHIER"), "switches to Spanish while running");
+    check (leftovers().startsWith ("0 of"), "nothing left in English (Spanish)", leftovers());
+    check (shell.inner().getSelectedTrack() == 3 && shell.inner().viewState().view == 2, "keeps the track and the view");
+    check (shell.inner().getWidth() == shell.getWidth() && shell.getWidth() == 1280, "keeps the size");
+
+    p.setRecording (true); before = &shell.inner();
+    lang::setPreference ("en"); wait (400);
+    check (&shell.inner() == before, "waits while recording");
+    p.setRecording (false); p.stop(); wait (400);
+    check (&shell.inner() != before && has ("FILE"), "then switches to English");
+    for (int i = 0; i < 12; ++i) { lang::setPreference (i % 3 == 0 ? "es" : i % 3 == 1 ? "fr" : "en"); wait (150); }
+    check (has ("FILE"), "12 quick changes");
+
+    lang::setPreference ("es");
+    check (lang::engineMessage ("Transcribing bass") == "Transcribiendo bass" || lang::engineMessage ("Transcribing Bass") == "Transcribiendo Bajo", "engine progress", lang::engineMessage ("Transcribing Bass"));
+    check (lang::engineMessage ("Done: 9 tracks, 120.0 BPM, A minor") == "Listo: 9 pistas, 120.0 BPM, A menor", "engine result", lang::engineMessage ("Done: 9 tracks, 120.0 BPM, A minor"));
+    check (lang::engineMessage ("RuntimeError: This project has no stems to read.") == "Este proyecto no tiene stems para leer.", "engine error");
+    check (lang::engineMessage ("Something else 100%") == "Something else 100%", "unknown messages stay as they are");
+    check (lang::trackLabel ("Bass 2") == "Bajo 2" && lang::trackLabel ("My song 2") == "My song 2", "track names");
+    check (ac::trf ("Saved %1", "a %2 %1.wav") == "Guardado: a %2 %1.wav", "a % in a file name");
+    for (auto* k : { "C mayor", "C majeur", "C major", "C" }) check (tempo::parseKey (k).valid() && ! tempo::parseKey (k).minor, k);
+    for (auto* k : { "A menor", "A mineur", "A minor", "Am" }) check (tempo::parseKey (k).minor, k);
+    bool english = false; for (auto& t : p.getSong()->tracks) english = english || t->name == "Bass";
+    p.saveProject();
+    check (english && p.getSong()->folder.getChildFile ("song.json").loadFileAsString().contains ("\"Bass\""), "projects keep the same names in every language");
+}
+
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
     if (argc < 3) return 2;
     const juce::String part (argv[1]);
+    if (part == "language")   // saves a choice, or (without one) shows what the app would use
+    {
+        ac::lang::initialise();
+        if (argc > 2 && juce::String (argv[2]) != "-") ac::lang::setPreference (argv[2]);
+        std::cout << ac::lang::preference() << " " << ac::lang::current() << " (computer: " << juce::SystemStats::getDisplayLanguage() << ")" << std::endl;
+        return 0;
+    }
     if (part == "truth") { writeTruth (juce::File (juce::String (argv[2])), argc > 3 ? instrumentFromName (argv[3], Instrument::DrumKit) : Instrument::DrumKit); return 0; }
     if (part == "demosong") { writeDemoSong (juce::File (juce::String (argv[2]))); return 0; }
     if (part == "render")   // every project in a folder to <name>.wav and <name>.drums.wav: songs of known tempo
@@ -622,6 +692,7 @@ int main (int argc, char** argv)
     if (part == "record") testRecord (p);
     if (part == "export") testExport (p, juce::File (juce::String (argv[3])));
     if (part == "vst") testVst (p);
+    if (part == "lang") testLanguages (p);
     std::cout << (failures == 0 ? "ALL PASSED: " : "FAILURES: ") << part << " " << failures << std::endl;
     return failures == 0 ? 0 : 1;
 }

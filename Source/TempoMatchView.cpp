@@ -64,7 +64,7 @@ public:
         bpm.setColour (juce::Label::textColourId, col::accent);
         bpm.setColour (juce::Label::backgroundColourId, col::bg);
         bpm.setColour (juce::Label::outlineColourId, col::line);
-        bpm.setTooltip ("Detected tempo (BPM). Click to type the right one if the detection is off.");
+        bpm.setTooltip (TRANS ("Detected tempo (BPM). Click to type the right one if the detection is off."));
         bpm.onTextChange = [this]
         {
             const double v = bpm.getText().retainCharacters ("0123456789.").getDoubleValue();
@@ -73,16 +73,16 @@ public:
         };
         half.onClick = [this] { if (item->sourceBpm > 0) item->sourceBpm /= 2; owner.syncRows(); };
         dbl.onClick  = [this] { if (item->sourceBpm > 0) item->sourceBpm *= 2; owner.syncRows(); };
-        half.setTooltip ("Half: the song is really half this tempo");
-        dbl.setTooltip ("Double: the song is really twice this tempo");
-        key.setTooltip ("Detected key. Click to correct it.");
+        half.setTooltip (TRANS ("Half: the song is really half this tempo"));
+        dbl.setTooltip (TRANS ("Double: the song is really twice this tempo"));
+        key.setTooltip (TRANS ("Detected key. Click to correct it."));
         key.onClick = [this] { showKeyMenu(); };
         key.setColour (juce::TextButton::textColourOffId, col::accent2.brighter (0.4f));
         playNew.onClick  = [this] { owner.select (index); owner.previewItem (index, true); };
         playOrig.onClick = [this] { owner.select (index); owner.previewItem (index, false); };
-        playNew.setTooltip ("Preview with the changes (Space)");
-        playOrig.setTooltip ("Preview the original");
-        remove.setTooltip ("Remove from the list");
+        playNew.setTooltip (TRANS ("Preview with the changes (Space)"));
+        playOrig.setTooltip (TRANS ("Preview the original"));
+        remove.setTooltip (TRANS ("Remove from the list"));
         remove.onClick = [this]
         {
             auto& v = owner.items;
@@ -107,14 +107,14 @@ public:
     {
         owner.select (index);
         juce::PopupMenu m;
-        m.addSectionHeader ("Key of " + item->file.getFileNameWithoutExtension());
+        m.addSectionHeader (trf ("Key of %1", item->file.getFileNameWithoutExtension()));
         const auto& ka = item->keyAnalysis;
         for (int i = 0; i < 24; ++i)
         {
             const auto k = tempo::parseKey (tempo::allKeyNames()[i]);
-            juce::String label = k.name();
-            if (k == ka.key) label << "   (detected)";
-            else if (k == ka.runnerUp) label << "   (2nd guess)";
+            juce::String label = lang::keyLabel (k.name());
+            if (k == ka.key) label << "   " << TRANS ("(detected)");
+            else if (k == ka.runnerUp) label << "   " << TRANS ("(2nd guess)");
             m.addItem (label, true, k == item->sourceKey, [this, k] { item->sourceKey = k; item->keyCorrected = true; owner.syncRows(); });
         }
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&key));
@@ -124,7 +124,7 @@ public:
     {
         if (! bpm.isBeingEdited())
             bpm.setText (item->sourceBpm > 0 ? tempo::formatBpm (item->sourceBpm) : juce::String (item->ready ? "?" : "..."), juce::dontSendNotification);
-        juce::String k = item->ready ? (item->sourceKey.valid() ? item->sourceKey.name() : juce::String ("key?")) : juce::String ("...");
+        juce::String k = item->ready ? (item->sourceKey.valid() ? lang::keyLabel (item->sourceKey.name()) : juce::String (TRANS ("key?"))) : juce::String ("...");
         if (item->ready && item->sourceKey.valid() && ! item->keyCorrected && item->keyAnalysis.confidence < tempo::unsureKeyConfidence) k << " ?";
         key.setButtonText (k);
         for (auto* b : { &half, &dbl, &playNew, &playOrig, &key }) b->setEnabled (item->ready);
@@ -149,7 +149,7 @@ public:
         juce::String info;
         juce::Colour infoCol = col::dim;
         if (item->failed) { info = item->status; infoCol = col::warn; }
-        else if (! item->ready) info = item->status.isNotEmpty() ? item->status : juce::String ("Analysing...");
+        else if (! item->ready) info = item->status.isNotEmpty() ? item->status : juce::String (TRANS ("Analysing..."));
         else
         {
             const auto p = owner.planFor (*item);
@@ -157,17 +157,17 @@ public:
             if (p.tempoChange)
             {
                 const double change = (p.toBpm / p.fromBpm - 1.0) * 100.0;
-                parts.add (tempo::formatBpm (p.toBpm) + " BPM (" + (change >= 0 ? "+" : "") + juce::String (change, 1) + "% speed)");
+                parts.add (trf ("%1 BPM (%2% speed)", tempo::formatBpm (p.toBpm), (change >= 0 ? "+" : "") + juce::String (change, 1)));
             }
             if (! p.keepPitch && p.tempoChange)
-                parts.add ("pitch " + tempo::formatSemitones (std::round (p.semitones * 10) / 10) + (p.resultKey.valid() ? " = " + p.resultKey.name() : juce::String()));
+                parts.add (trf ("pitch %1", tempo::formatSemitones (std::round (p.semitones * 10) / 10)) + (p.resultKey.valid() ? " = " + lang::keyLabel (p.resultKey.name()) : juce::String()));
             if (p.keyChange)
-                parts.add (tempo::formatSemitones (p.semitones) + (p.resultKey.valid() ? " = " + p.resultKey.name() : juce::String()));
+                parts.add (tempo::formatSemitones (p.semitones) + (p.resultKey.valid() ? " = " + lang::keyLabel (p.resultKey.name()) : juce::String()));
             else if (p.keepPitch && owner.keyBox.getSelectedId() >= firstKeyId && ! p.missingKey)
-                parts.add ("already in " + p.resultKey.name());
-            if (p.missingKey) { parts.add ("key unknown: click the key to set it"); infoCol = col::warn; }
+                parts.add (trf ("already in %1", lang::keyLabel (p.resultKey.name())));
+            if (p.missingKey) { parts.add (TRANS ("key unknown: click the key to set it")); infoCol = col::warn; }
             info << juce::String (item->analysis.duration, 1) << " s";
-            info << (parts.isEmpty() ? juce::String ("   -   no change yet") : "   ->   " + parts.joinIntoString ("   "));
+            info << (parts.isEmpty() ? "   -   " + TRANS ("no change yet") : "   ->   " + parts.joinIntoString ("   "));
             if (item->status.isNotEmpty()) info << "   -   " << item->status;
         }
         g.setColour (infoCol);
@@ -210,7 +210,7 @@ private:
     std::shared_ptr<Item> item;
     int index;
     juce::Label bpm;
-    juce::TextButton half { "/2" }, dbl { "x2" }, key, playNew { "NEW" }, playOrig { "ORIG" }, remove { "X" };
+    juce::TextButton half { "/2" }, dbl { "x2" }, key, playNew { TRANS ("NEW") }, playOrig { TRANS ("ORIG") }, remove { "X" };
 };
 
 // =============================================================================================
@@ -229,14 +229,14 @@ TempoMatchView::TempoMatchView (AlienCoversProcessor& p) : proc (p)
     minusButton.onClick = [this] { setTarget (juce::jmax (20.0, std::round (target > 0 ? target - 1 : 95)), false); };
     plusButton.onClick  = [this] { setTarget (juce::jmin (400.0, std::round (target > 0 ? target + 1 : 97)), false); };
     keepTempoButton.onClick = [this] { setTarget (0, false); };
-    keepTempoButton.setTooltip ("Don't change the tempo (only the key)");
+    keepTempoButton.setTooltip (TRANS ("Don't change the tempo (only the key)"));
     shiftDown.onClick = [this] { setShift (shift - 1); };
     shiftUp.onClick   = [this] { setShift (shift + 1); };
     previewButton.onClick = [this] { togglePreview(); };
     exportButton.onClick = [this] { exportAll(); };
     folderButton.onClick = [this]
     {
-        chooser = std::make_unique<juce::FileChooser> ("Save exports to...", outputFolder);
+        chooser = std::make_unique<juce::FileChooser> (TRANS ("Save exports to..."), outputFolder);
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
                               [this] (const juce::FileChooser& fc)
                               {
@@ -248,17 +248,17 @@ TempoMatchView::TempoMatchView (AlienCoversProcessor& p) : proc (p)
     keepPitch.setToggleState (true, juce::dontSendNotification);
     keepPitch.onClick = [this] { updateKeyControls(); syncRows(); };
     keepFormants.setToggleState (true, juce::dontSendNotification);
-    keepFormants.setTooltip ("Keeps voices sounding natural (no chipmunk / giant effect) when the key moves");
+    keepFormants.setTooltip (TRANS ("Keeps voices sounding natural (no chipmunk / giant effect) when the key moves"));
     keepFormants.onClick = [this] { syncRows(); };
     refTempo.setToggleState (true, juce::dontSendNotification);
     refKey.setToggleState (true, juce::dontSendNotification);
     exportButton.setColour (juce::TextButton::buttonColourId, col::accent.withAlpha (0.25f));
-    referenceButton.setTooltip ("Pick a second song: its tempo and/or key become the target (or drop it on this panel)");
+    referenceButton.setTooltip (TRANS ("Pick a second song: its tempo and/or key become the target (or drop it on this panel)"));
 
-    keyBox.addItem ("Keep each file's key", keepKey);
-    keyBox.addItem ("Shift by semitones", shiftKey);
+    keyBox.addItem (TRANS ("Keep each file's key"), keepKey);
+    keyBox.addItem (TRANS ("Shift by semitones"), shiftKey);
     keyBox.addSeparator();
-    for (int i = 0; i < 24; ++i) keyBox.addItem ("Change to " + tempo::allKeyNames()[i], firstKeyId + i);
+    for (int i = 0; i < 24; ++i) keyBox.addItem (trf ("Change to %1", lang::keyLabel (tempo::allKeyNames()[i])), firstKeyId + i);
     keyBox.setSelectedId (keepKey, juce::dontSendNotification);
     keyBox.onChange = [this]
     {
@@ -273,15 +273,15 @@ TempoMatchView::TempoMatchView (AlienCoversProcessor& p) : proc (p)
         l->setFont (ui::font (12.0f));
         l->setColour (juce::Label::textColourId, col::dim);
     }
-    targetLabel.setText ("TARGET TEMPO", juce::dontSendNotification);
-    keyLabel.setText ("TARGET KEY", juce::dontSendNotification);
+    targetLabel.setText (TRANS ("TARGET TEMPO"), juce::dontSendNotification);
+    keyLabel.setText (TRANS ("TARGET KEY"), juce::dontSendNotification);
     targetValue.setEditable (true);
     targetValue.setJustificationType (juce::Justification::centred);
     targetValue.setFont (ui::font (34.0f));
     targetValue.setColour (juce::Label::textColourId, col::accent);
     targetValue.setColour (juce::Label::backgroundColourId, col::bg);
     targetValue.setColour (juce::Label::outlineColourId, col::line);
-    targetValue.setTooltip ("Click and type the BPM you want");
+    targetValue.setTooltip (TRANS ("Click and type the BPM you want"));
     targetValue.onTextChange = [this]
     {
         const double v = targetValue.getText().retainCharacters ("0123456789.").getDoubleValue();
@@ -298,7 +298,7 @@ TempoMatchView::TempoMatchView (AlienCoversProcessor& p) : proc (p)
         l->setMinimumHorizontalScale (0.7f);
     }
     statusLabel.setColour (juce::Label::textColourId, col::text);
-    referenceLabel.setText ("Or drop a song on this panel to copy its tempo and/or key.", juce::dontSendNotification);
+    referenceLabel.setText (TRANS ("Or drop a song on this panel to copy its tempo and/or key."), juce::dontSendNotification);
 
     for (juce::Component* c : { (juce::Component*) &backButton, (juce::Component*) &addButton, (juce::Component*) &referenceButton,
                                 (juce::Component*) &minusButton, (juce::Component*) &plusButton, (juce::Component*) &keepTempoButton,
@@ -323,6 +323,30 @@ TempoMatchView::~TempoMatchView()
     pool.removeAllJobs (true, 10000);
 }
 
+bool TempoMatchView::isBusy() const
+{
+    for (auto& i : items) if (i->busy || (! i->ready && ! i->failed)) return true;
+    return pool.getNumJobs() > 0;
+}
+
+void TempoMatchView::takeOver (TempoMatchView& old)
+{
+    items = old.items;
+    for (auto& i : items) if (! i->failed) i->status = {};
+    outputFolder = old.outputFolder;
+    keepPitch.setToggleState (old.keepPitch.getToggleState(), juce::dontSendNotification);
+    keepFormants.setToggleState (old.keepFormants.getToggleState(), juce::dontSendNotification);
+    refTempo.setToggleState (old.refTempo.getToggleState(), juce::dontSendNotification);
+    refKey.setToggleState (old.refKey.getToggleState(), juce::dontSendNotification);
+    keyBox.setSelectedId (old.keyBox.getSelectedId(), juce::dontSendNotification);
+    targetKey = old.targetKey;
+    rebuildRows();
+    if (! items.empty()) select (juce::jlimit (0, (int) items.size() - 1, old.selected));
+    setTarget (old.target, false);
+    setShift (old.shift);
+    updateKeyControls();
+}
+
 void TempoMatchView::visibilityChanged()
 {
     if (isVisible()) startTimerHz (15);
@@ -332,7 +356,7 @@ void TempoMatchView::visibilityChanged()
 // --- files ------------------------------------------------------------------------------------
 void TempoMatchView::chooseFiles (bool reference)
 {
-    chooser = std::make_unique<juce::FileChooser> (reference ? "Choose a song with the tempo / key you want" : "Choose songs or loops",
+    chooser = std::make_unique<juce::FileChooser> (reference ? TRANS ("Choose a song with the tempo / key you want") : TRANS ("Choose songs or loops"),
                                                    juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Downloads"),
                                                    "*.wav;*.mp3;*.flac;*.ogg;*.aif;*.aiff;*.m4a");
     const int flags = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
@@ -353,7 +377,7 @@ void TempoMatchView::addFiles (const juce::Array<juce::File>& files)
         auto item = std::make_shared<Item>();
         item->file = f;
         item->busy = true;
-        item->status = "Analysing tempo and key...";
+        item->status = TRANS ("Analysing tempo and key...");
         items.push_back (item);
 
         pool.addJob ([this, item, weak = std::weak_ptr<bool> (alive), safe = juce::Component::SafePointer<TempoMatchView> (this)]
@@ -380,7 +404,7 @@ void TempoMatchView::addFiles (const juce::Array<juce::File>& files)
                     item->sourceBpm = res->an.bpm;
                     item->sourceKey = res->key.key;
                     item->ready = true;
-                    item->status = res->an.bpm > 0 ? juce::String() : juce::String ("No beat found: type its BPM");
+                    item->status = res->an.bpm > 0 ? juce::String() : juce::String (TRANS ("No beat found: type its BPM"));
                 }
                 syncRows();
             });
@@ -394,7 +418,7 @@ void TempoMatchView::setReference (const juce::File& f)
 {
     if (! isAudio (f)) return;
     referenceFile = f;
-    referenceLabel.setText ("Analysing " + f.getFileName() + "...", juce::dontSendNotification);
+    referenceLabel.setText (trf ("Analysing %1...", f.getFileName()), juce::dontSendNotification);
     pool.addJob ([this, f, weak = std::weak_ptr<bool> (alive), safe = juce::Component::SafePointer<TempoMatchView> (this)]
     {
         juce::AudioBuffer<float> buf; double sr = 0; juce::String err;
@@ -408,9 +432,8 @@ void TempoMatchView::setReference (const juce::File& f)
             if (! ok) { referenceLabel.setText (err, juce::dontSendNotification); return; }
             juce::StringArray used;
             if (refTempo.getToggleState() && an.bpm > 0) { setTarget (an.bpm, true); used.add (tempo::formatBpm (an.bpm) + " BPM"); }
-            if (refKey.getToggleState() && ka.key.valid()) { setTargetKey (ka.key); used.add (ka.key.name() + (ka.confidence < tempo::unsureKeyConfidence ? " (unsure)" : "")); }
-            referenceLabel.setText ("Matching " + f.getFileName() + ": " + (used.isEmpty() ? juce::String ("nothing detected") : used.joinIntoString (", "))
-                                    + ". Adjust below if needed.", juce::dontSendNotification);
+            if (refKey.getToggleState() && ka.key.valid()) { setTargetKey (ka.key); used.add (lang::keyLabel (ka.key.name()) + (ka.confidence < tempo::unsureKeyConfidence ? " " + TRANS ("(unsure)") : juce::String())); }
+            referenceLabel.setText (trf ("Matching %1: %2. Adjust below if needed.", f.getFileName(), used.isEmpty() ? juce::String (TRANS ("nothing detected")) : used.joinIntoString (", ")), juce::dontSendNotification);
         });
     });
 }
@@ -418,7 +441,7 @@ void TempoMatchView::setReference (const juce::File& f)
 void TempoMatchView::setTarget (double bpm, bool fromReference)
 {
     target = bpm;
-    targetValue.setText (target > 0 ? tempo::formatBpm (target) : juce::String ("keep"), juce::dontSendNotification);
+    targetValue.setText (target > 0 ? tempo::formatBpm (target) : juce::String (TRANS ("keep")), juce::dontSendNotification);
     keepTempoButton.setToggleState (target <= 0, juce::dontSendNotification);
     juce::ignoreUnused (fromReference);
     syncRows();
@@ -449,7 +472,7 @@ void TempoMatchView::updateKeyControls()
     const bool shifting = keep && keyBox.getSelectedId() == shiftKey;
     for (juce::Component* c : { (juce::Component*) &shiftDown, (juce::Component*) &shiftUp, (juce::Component*) &shiftValue })
         c->setVisible (shifting);
-    keyLabel.setText (keep ? "TARGET KEY" : "TARGET KEY  (turntable mode: the pitch follows the tempo)", juce::dontSendNotification);
+    keyLabel.setText (keep ? TRANS ("TARGET KEY") : TRANS ("TARGET KEY  (turntable mode: the pitch follows the tempo)"), juce::dontSendNotification);
 }
 
 bool TempoMatchView::isInterestedInFileDrag (const juce::StringArray& files)
@@ -513,7 +536,7 @@ void TempoMatchView::previewItem (int index, bool converted)
     const auto plan = planFor (*item);
     if (! plan.tempoChange && ! plan.keyChange)
     {
-        statusLabel.setText ("Nothing to change yet: set a target tempo or key", juce::dontSendNotification);
+        statusLabel.setText (TRANS ("Nothing to change yet: set a target tempo or key"), juce::dontSendNotification);
         return;
     }
     if (item->rendered != nullptr && item->renderedFor == plan.signature())
@@ -524,7 +547,7 @@ void TempoMatchView::previewItem (int index, bool converted)
     }
     if (item->busy) return;
     item->busy = true;
-    item->status = "Rendering...";
+    item->status = TRANS ("Rendering...");
     syncRows();
     pool.addJob ([this, item, plan, weak = std::weak_ptr<bool> (alive), safe = juce::Component::SafePointer<TempoMatchView> (this)]
     {
@@ -551,10 +574,10 @@ void TempoMatchView::exportAll()
     {
         if (! item->ready) continue;
         const auto plan = planFor (*item);
-        if (! plan.tempoChange && ! plan.keyChange) { ++skipped; item->status = plan.missingKey ? "skipped: key unknown" : "skipped: nothing to change"; continue; }
+        if (! plan.tempoChange && ! plan.keyChange) { ++skipped; item->status = plan.missingKey ? TRANS ("skipped: key unknown") : TRANS ("skipped: nothing to change"); continue; }
         ++exportsPending;
         item->busy = true;
-        item->status = "Exporting...";
+        item->status = TRANS ("Exporting...");
         auto cached = item->rendered != nullptr && item->renderedFor == plan.signature() ? item->rendered : nullptr;
         const auto keyTag = plan.keyChange && plan.resultKey.valid() ? plan.resultKey : tempo::Key {};
         const auto extra = plan.keyChange && ! plan.resultKey.valid() ? tempo::formatSemitones (plan.semitones) : juce::String();
@@ -570,24 +593,24 @@ void TempoMatchView::exportAll()
             {
                 if (weak.expired() || safe == nullptr) return;
                 item->busy = false;
-                item->status = ok ? "Saved " + dest.getFileName() : err;
+                item->status = ok ? trf ("Saved %1", dest.getFileName()) : err;
                 item->rendered = out;
                 item->renderedFor = plan.signature();
                 ++exportsDone;
                 exportFailures += ok ? 0 : 1;
                 statusLabel.setText (exportsDone < exportsPending
-                                         ? "Exporting " + juce::String (exportsDone) + " / " + juce::String (exportsPending) + "..."
-                                         : (exportFailures == 0 ? "Done: " + juce::String (exportsDone) + " file(s) saved in " + outputFolder.getFullPathName()
-                                                                : juce::String (exportFailures) + " export(s) failed - see the list"),
+                                         ? trf ("Exporting %1 / %2...", exportsDone, exportsPending)
+                                         : (exportFailures == 0 ? trf ("Done: %1 file(s) saved in %2", exportsDone, outputFolder.getFullPathName())
+                                                                : trf ("%1 export(s) failed - see the list", exportFailures)),
                                      juce::dontSendNotification);
                 syncRows();
             });
         });
     }
     if (exportsPending == 0)
-        statusLabel.setText (items.empty() ? "Add audio files first" : "Nothing to export: set a target tempo and/or key", juce::dontSendNotification);
+        statusLabel.setText (items.empty() ? TRANS ("Add audio files first") : TRANS ("Nothing to export: set a target tempo and/or key"), juce::dontSendNotification);
     else
-        statusLabel.setText ("Exporting " + juce::String (exportsPending) + " file(s)..." + (skipped > 0 ? " (" + juce::String (skipped) + " skipped)" : juce::String()),
+        statusLabel.setText (trf ("Exporting %1 file(s)...", exportsPending) + (skipped > 0 ? " " + trf ("(%1 skipped)", skipped) : juce::String()),
                              juce::dontSendNotification);
     syncRows();
 }
@@ -595,7 +618,7 @@ void TempoMatchView::exportAll()
 // --- layout / paint -------------------------------------------------------------------------------
 void TempoMatchView::timerCallback()
 {
-    previewButton.setButtonText (proc.isPreviewPlaying() ? "STOP PREVIEW" : "PREVIEW");
+    previewButton.setButtonText (proc.isPreviewPlaying() ? TRANS ("STOP PREVIEW") : TRANS ("PREVIEW"));
     bool anyReady = false;
     for (auto& it : items) anyReady |= it->ready;
     exportButton.setEnabled (anyReady);
@@ -660,7 +683,7 @@ void TempoMatchView::resized()
     f.removeFromRight (6);
     folderButton.setBounds (f.removeFromRight (74));
     p.removeFromTop (2);
-    folderLabel.setText ("Save to: " + outputFolder.getFullPathName(), juce::dontSendNotification);
+    folderLabel.setText (trf ("Save to: %1", outputFolder.getFullPathName()), juce::dontSendNotification);
     folderLabel.setBounds (p.removeFromTop (30));
     p.removeFromTop (6);
     auto btns = p.removeFromTop (40);
@@ -675,10 +698,10 @@ void TempoMatchView::paint (juce::Graphics& g)
 {
     g.setColour (col::text);
     g.setFont (ui::font (20.0f));
-    g.drawText ("TEMPO & KEY MATCH", backButton.getRight() + 16, backButton.getY(), 260, 36, juce::Justification::centredLeft);
+    g.drawText (TRANS ("TEMPO & KEY MATCH"), backButton.getRight() + 16, backButton.getY(), 260, 36, juce::Justification::centredLeft);
     g.setColour (col::dim);
     g.setFont (juce::FontOptions (13.0f));
-    g.drawText ("Change the BPM and/or key of any song or loop", backButton.getRight() + 260, backButton.getY(),
+    g.drawText (TRANS ("Change the BPM and/or key of any song or loop"), backButton.getRight() + 260, backButton.getY(),
                 juce::jmax (0, addButton.getX() - backButton.getRight() - 270), 36, juce::Justification::centredLeft);
 
     auto panel = panelZone.toFloat();
@@ -709,11 +732,11 @@ void TempoMatchView::paint (juce::Graphics& g)
         auto t = dropZone.withSizeKeepingCentre (juce::jmin (540, dropZone.getWidth() - 40), 150);
         g.setColour (col::text);
         g.setFont (ui::font (26.0f));
-        g.drawText ("Drop songs or loops here", t.removeFromTop (44), juce::Justification::centred);
+        g.drawText (TRANS ("Drop songs or loops here"), t.removeFromTop (44), juce::Justification::centred);
         g.setColour (col::dim);
         g.setFont (juce::FontOptions (14.0f));
-        g.drawFittedText ("AlienCovers detects each file's BPM and key. On the right, set the tempo and/or key you want - "
-                          "type them, pick them, or drop a second song there to match it - then EXPORT ALL.",
+        g.drawFittedText (TRANS ("AlienCovers detects each file's BPM and key. On the right, set the tempo and/or key you want - "
+                          "type them, pick them, or drop a second song there to match it - then EXPORT ALL."),
                           t, juce::Justification::centredTop, 3);
     }
 }

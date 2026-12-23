@@ -1,5 +1,6 @@
 #include "Song.h"
 #include "TempoTools.h"
+#include "Language.h"
 
 const juce::StringArray& instrumentNames()
 {
@@ -147,8 +148,8 @@ SamplePtr loadSampleFile (const juce::File& file, juce::String& error)
     juce::AudioFormatManager fm;
     fm.registerBasicFormats();
     std::unique_ptr<juce::AudioFormatReader> r (fm.createReaderFor (file));
-    if (r == nullptr) { error = "Can't read " + file.getFileName() + " (use WAV, AIFF, FLAC, OGG or MP3)"; return nullptr; }
-    if (r->lengthInSamples > (juce::int64) (r->sampleRate * 60.0)) { error = file.getFileName() + " is longer than 60 seconds"; return nullptr; }
+    if (r == nullptr) { error = ac::trf ("Can't read %1 (use WAV, AIFF, FLAC, OGG or MP3)", file.getFileName()); return nullptr; }
+    if (r->lengthInSamples > (juce::int64) (r->sampleRate * 60.0)) { error = ac::trf ("%1 is longer than 60 seconds", file.getFileName()); return nullptr; }
     auto s = std::make_shared<SampleData>();
     const int ch = juce::jlimit (1, 2, (int) r->numChannels);
     s->buffer.setSize (ch, (int) r->lengthInSamples + 1);
@@ -264,7 +265,7 @@ std::shared_ptr<Song> Song::loadFromFolder (const juce::File& folder, juce::Stri
     juce::MidiFile mf;
     if (! in.openedOk() || ! mf.readFrom (in))
     {
-        error = "Could not read " + song->midiFile().getFullPathName();
+        error = ac::trf ("Could not read %1", song->midiFile().getFullPathName());
         return nullptr;
     }
     mf.convertTimestampTicksToSeconds();
@@ -328,7 +329,7 @@ std::shared_ptr<Song> Song::loadFromFolder (const juce::File& folder, juce::Stri
 
     if (song->tracks.empty() && ! meta.isObject())
     {
-        error = "The MIDI file has no notes.";
+        error = TRANS ("The MIDI file has no notes.");
         return nullptr;
     }
     if (song->duration <= 0) song->duration = 16 * 4 * 60.0 / juce::jmax (1.0, song->bpm);   // empty beat project

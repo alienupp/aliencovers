@@ -13,7 +13,7 @@ int main (int argc, char** argv)
     AlienCoversProcessor proc;
     proc.setRateAndBufferSizeDetails (44100, 512);
     proc.prepareToPlay (44100, 512);
-    std::unique_ptr<juce::AudioProcessorEditor> ed (proc.createEditor());
+    std::unique_ptr<juce::AudioProcessorEditor> ed (new AlienCoversEditor (proc));
     auto shot = [&] (const juce::String& name)
     {
         juce::MessageManager::getInstance()->runDispatchLoopUntil (400);
@@ -37,12 +37,12 @@ int main (int argc, char** argv)
     shot ("2-arrange");
     auto key = [&] (int code, int mods = 0) { ed->keyPressed (juce::KeyPress (code, mods, 0)); };
     for (auto* c : ed->getChildren())
-        if (auto* b = dynamic_cast<juce::TextButton*> (c); b != nullptr && b->getButtonText() == "QUANTIZE" && b->isVisible())
+        if (auto* b = dynamic_cast<juce::TextButton*> (c); b != nullptr && b->getButtonText() == TRANS ("QUANTIZE") && b->isVisible())
         {
             b->onClick(); shot ("2-quantize"); b->onClick();
         }
     for (auto* c : ed->getChildren())
-        if (auto* b = dynamic_cast<juce::TextButton*> (c); b != nullptr && b->getButtonText() == "RESTYLE" && b->isVisible())
+        if (auto* b = dynamic_cast<juce::TextButton*> (c); b != nullptr && b->getButtonText() == TRANS ("RESTYLE") && b->isVisible())
         {
             b->onClick();
             if (auto* w = dynamic_cast<juce::AlertWindow*> (juce::Component::getCurrentlyModalComponent()))
@@ -66,6 +66,8 @@ int main (int argc, char** argv)
         e->showHelp (false);
         ed->setSize (1080, 700);   // the smallest size
         shot ("8-small-keys"); key ('P'); shot ("8-small-pads"); key ('I'); shot ("8-small-sound"); key (juce::KeyPress::tabKey); shot ("8-small-mixer"); key (juce::KeyPress::tabKey); key (juce::KeyPress::tabKey);
+        for (int t = 0; t < (int) proc.getSong()->tracks.size(); ++t)
+            if (proc.getSong()->tracks[(size_t) t]->isStem()) { e->openInEditor (t); shot ("8-small-vocals"); ed->setSize (1280, 820); shot ("4-vocals"); break; }
         ed->setSize (1280, 820);
     }
     key ('T', juce::ModifierKeys::ctrlModifier); shot ("6-tempo");

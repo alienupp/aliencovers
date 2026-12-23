@@ -3,6 +3,12 @@
 
 namespace ac
 {
+#if JUCE_MAC
+ #define VST3_FOLDER "/Library/Audio/Plug-Ins/VST3"
+#else
+ #define VST3_FOLDER "C:\\Program Files\\Common Files\\VST3"
+#endif
+
 // Markup: "# " heading, "- " bullet, "key | meaning" a row, anything else a paragraph, "" a gap.
 struct HelpTopic { const char* title; std::vector<const char*> lines; };
 
@@ -101,12 +107,17 @@ static const std::vector<HelpTopic>& helpTopics()
             "- MASTER has its own 4 slots and a limiter.",
             "",
             "# Your plugins",
-            "AlienCovers loads 64-bit VST3 effects and instruments from C:\\Program Files\\Common Files\\VST3. Click \"+ insert\" for an effect. For an instrument, right-click the track and choose VST3 instrument.",
-            "- Older VST2 plugins (.dll) and 32-bit plugins can't be loaded.",
+            "AlienCovers loads 64-bit VST3 effects and instruments from {VST3}. Click \"+ insert\" for an effect. For an instrument, right-click the track and choose VST3 instrument.",
+            onMac ? "- Audio Units, older VST2 plugins, and VST3s made only for Intel Macs can't be loaded." : "- Older VST2 plugins (.dll) and 32-bit plugins can't be loaded.",
             "- Plugin settings are saved with the project and used when you export.",
             "",
             "# AlienCovers inside your DAW",
-            "Copy the AlienCovers.vst3 folder to C:\\Program Files\\Common Files\\VST3 and rescan. It follows your DAW's transport. DRAG MIDI drops the parts onto your DAW's tracks." } },
+           #if JUCE_MAC
+            "Copy AlienCovers.vst3 to {VST3}, or AlienCovers.component to /Library/Audio/Plug-Ins/Components for Logic Pro and GarageBand, and rescan. It follows your DAW's transport. DRAG MIDI drops the parts onto your DAW's tracks."
+           #else
+            "Copy the AlienCovers.vst3 folder to {VST3} and rescan. It follows your DAW's transport. DRAG MIDI drops the parts onto your DAW's tracks."
+           #endif
+        } },
         { "Shortcuts", {
             "# Playback",
             "Space | play / pause",
@@ -143,18 +154,25 @@ static const std::vector<HelpTopic>& helpTopics()
             "The AI engine isn't installed, or its download was interrupted. Run INSTALL on the start screen again: it continues where it stopped.",
             "",
             "# Splitting is slow",
+            onMac ? "The Mac's graphics chip does the work, and the processor takes over if it can't. Closing other big apps helps." :
             "An NVIDIA card is optional. With one, splitting takes about as long as the song itself. Without one, your processor does the work: about 3 times the length of the song on a fast PC, and longer on an older one.",
             "",
             "# My microphone isn't recorded",
+            onMac ? "AUDIO > Record from, and choose your microphone. macOS also has to allow it: System Settings > Privacy & Security > Microphone > AlienCovers." :
             "AUDIO > Record from, and choose your microphone. Windows also has to allow it: Settings > Privacy & security > Microphone > Let desktop apps access your microphone.",
             "",
             "# A plugin is missing or won't load",
             "It must be a 64-bit VST3. In the plugin menu, try \"Rescan plugin folders\" or \"Browse\".",
             "",
-            "# Windows warns about an unknown publisher",
+            onMac ? "# macOS won't open the app" : "# Windows warns about an unknown publisher",
+            onMac ? "The app isn't signed with an Apple developer account. If you trust where you got it: try to open it once, then System Settings > Privacy & Security > Open Anyway." :
             "The app isn't code-signed. Choose More info > Run anyway if you trust where you got it.",
             "",
+            "# Another language",
+            "AlienCovers follows your computer's language. To choose another one, press EN / ES / FR at the top, or use FILE > Language.",
+            "",
             "# Where are my files?",
+            onMac ? "Projects are in Documents/AlienCovers/Songs, exports in Documents/AlienCovers/Exports." :
             "Projects are in Documents\\AlienCovers\\Songs, exports in Documents\\AlienCovers\\Exports." } },
         { "Licence and about", {
             "# AlienCovers " ALIENCOVERS_VERSION,
@@ -189,7 +207,7 @@ public:
         const float w = (float) width - 12.0f;
         for (auto* raw : helpTopics()[(size_t) topic].lines)
         {
-            const juce::String line (raw);
+            const auto line = ui::keys (TRANS (raw).replace ("{VST3}", VST3_FOLDER));
             if (line.isEmpty()) { y += 8; continue; }
             if (line.startsWith ("# "))
             {
@@ -234,7 +252,7 @@ HelpView::HelpView() : page (std::make_unique<Page>())
 {
     for (int i = 0; i < (int) helpTopics().size(); ++i)
     {
-        auto* b = topics.add (new juce::TextButton (helpTopics()[(size_t) i].title));
+        auto* b = topics.add (new juce::TextButton (TRANS (helpTopics()[(size_t) i].title)));
         b->setRadioGroupId (91);
         b->setClickingTogglesState (true);
         b->onClick = [this, i] { showTopic (i); };
@@ -273,7 +291,7 @@ void HelpView::paint (juce::Graphics& g)
     ui::drawLeaf (g, panel.toFloat().reduced (0.5f), 12.0f, 1.0f);
     g.setColour (col::text);
     g.setFont (ui::font (20.0f));
-    g.drawText ("Help", panel.reduced (22, 16).removeFromTop (30), juce::Justification::centredLeft);
+    g.drawText (TRANS ("Help"), panel.reduced (22, 16).removeFromTop (30), juce::Justification::centredLeft);
 }
 
 void HelpView::resized()

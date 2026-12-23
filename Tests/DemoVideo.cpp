@@ -287,7 +287,7 @@ int main (int argc, char** argv)
     if (argc > 6) d.voiceFolder = juce::File (juce::String (argv[6]));
     d.proc.setRateAndBufferSizeDetails (rate, block);
     d.proc.prepareToPlay (rate, block);
-    d.ed.reset (d.proc.createEditor());
+    d.ed.reset (new AlienCoversEditor (d.proc));
     d.app = dynamic_cast<AlienCoversEditor*> (d.ed.get());
     d.ed->setSize (juce::roundToInt (W / d.scale), juce::roundToInt ((H - band) / d.scale));
     d.ed->setTopLeftPosition (-6000, -6000);   // off screen: the real mouse must not light anything up

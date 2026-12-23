@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "CoverPlayer.h"
 #include "EngineRunner.h"
+#include "Language.h"
 #include "PluginHost.h"
 
 class AlienCoversProcessor : public juce::AudioProcessor
@@ -136,7 +137,7 @@ public:
 
     // --- Analysis ---------------------------------------------------------------------------
     void analyse (const juce::File& audioFile, const EngineRunner::Options&);
-    void cancelAnalysis() { engine.cancel(); engineBusy = false; engineStatus = "Cancelled"; }
+    void cancelAnalysis() { engine.cancel(); engineBusy = false; engineStatus = TRANS ("Cancelled"); }
     // Rebuild the current (analysed) song as a new arrangement in another style; opens the result.
     void restyle (const juce::String& style, const juce::String& styleTitle, double bpm);
     bool canRestyle() const;   // needs an analysed song (stems on disk)

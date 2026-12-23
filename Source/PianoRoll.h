@@ -100,12 +100,12 @@ private:
 
     // toolbar
     juce::ComboBox trackBox, gridBox;
-    juce::TextButton zoomIn { "+" }, zoomOut { "-" }, followButton { "FOLLOW" }, quantizeButton { "QUANTIZE" },
-                     importButton { "IMPORT TAKE" }, recordButton { "RECORD TAKE" }, monitorButton { "MONITOR" },
-                     applyButton { "APPLY TUNING" }, abButton { "TUNED" }, voiceButton { "AI VOICE..." };
+    juce::TextButton zoomIn { "+" }, zoomOut { "-" }, followButton { TRANS ("FOLLOW") }, quantizeButton { TRANS ("QUANTIZE") },
+                     importButton { TRANS ("IMPORT TAKE") }, recordButton { TRANS ("RECORD TAKE") }, monitorButton { TRANS ("MONITOR") },
+                     applyButton { TRANS ("APPLY TUNING") }, abButton { TRANS ("TUNED") }, voiceButton { TRANS ("AI VOICE...") };
     juce::ComboBox modeBox, guideBox;
     juce::Slider amount, speed, flatten;
-    juce::ToggleButton formants { "Natural formants" };
+    juce::ToggleButton formants { TRANS ("Natural formants") };
     juce::Label hint, status;
     juce::ScrollBar hbar { false };
     std::unique_ptr<juce::FileChooser> chooser;

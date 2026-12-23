@@ -2,18 +2,19 @@
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AlienCovers: stem splitter, MIDI and DAW in one</title>
-<meta name="description" content="Free, open source Windows app that splits songs into stems, writes a MIDI version of each part, and opens everything in a multitrack DAW.">
+<meta name="description" content="Free, open source app for Windows and Mac that splits songs into stems, writes a MIDI version of each part, and opens everything in a multitrack DAW.">
 <link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css">
 <main>
 <header><img src="logo.png" alt=""><a href="index.html">AlienCovers</a></header>
 <h1>Split a song. Swap the sounds. Make it yours.</h1>
-<p>AlienCovers reads a song's tempo and key, splits it into stems, and writes a MIDI version of each one. Everything opens in a multitrack DAW with a mixer. Free and open source, for Windows.</p>
+<p>AlienCovers reads a song's tempo and key, splits it into stems, and writes a MIDI version of each one. Everything opens in a multitrack DAW with a mixer. Free and open source, for Windows and Mac, in English, Spanish and French.</p>
 <div class="row">
   <a class="btn" id="download" hidden>Download for Windows</a>
+  <a class="btn" id="mac" hidden>Download for Mac</a>
   <a class="btn alt" id="repo" hidden>Source code</a>
   <a class="btn alt" href="donate.html">Support the project</a>
 </div>
-<p class="small">Free. Version 0.8.1, for 64-bit Windows 10 and 11. No account and no ads.</p>
+<p class="small">Free. Version <span id="version">0.9.0</span>, for 64-bit Windows 10 and 11, and Macs with an Apple chip (M1 or newer). No account and no ads.</p>
 <video class="shot" controls preload="none" poster="poster.jpg" src="demo.mp4">Your browser can't play this video.</video>
 <p class="small">See it in 100 seconds. The song is "Straight From Mars".</p>
 <img class="shot" src="screenshot.png" alt="The AlienCovers arrange view, with MIDI tracks, chords, transport and sound controls">
@@ -28,17 +29,25 @@
 <li><strong>Mix</strong> with VST3 effects, sidechain and a master limiter.</li>
 <li><strong>Export</strong> the song, its tracks, the stems, or MIDI.</li>
 </ul>
-<h2>Install it</h2>
+<h2>Install it on Windows</h2>
 <ol>
-<li>Press <strong>Download for Windows</strong>, then choose the <strong>AlienCovers-Portable</strong> zip under Assets.</li>
+<li>Press <strong>Download for Windows</strong>. If a GitHub page opens, choose the <strong>AlienCovers-Portable</strong> zip under Assets.</li>
 <li>Right-click the zip, choose <strong>Extract All</strong>, and open <strong>AlienCovers.exe</strong> in the new folder.</li>
 <li>To split songs, press <strong>INSTALL</strong> on the start screen once. It downloads about 1 GB, or 3.5 GB with an NVIDIA graphics card.</li>
 </ol>
-<p><strong>If Windows says "Windows protected your PC":</strong> the app isn't code-signed yet, so Windows doesn't recognise it. If you trust it, choose <strong>More info</strong>, then <strong>Run anyway</strong>. The full source code is on GitHub.</p>
+<p><strong>If Windows says "Windows protected your PC":</strong> the app isn't code-signed, so Windows doesn't recognise it. If you trust it, choose <strong>More info</strong>, then <strong>Run anyway</strong>. The full source code is on GitHub.</p>
 <p><strong>For your DAW:</strong> copy the <code>AlienCovers.vst3</code> folder to <code>C:\Program Files\Common Files\VST3</code> and rescan your plugins.</p>
+<h2>Install it on a Mac</h2>
+<ol>
+<li>Press <strong>Download for Mac</strong>, open the zip, and drag <strong>AlienCovers.app</strong> into Applications.</li>
+<li>macOS blocks it the first time, because the app isn't signed with an Apple developer account. If you trust it, try to open it, close the message, then go to <strong>System Settings &gt; Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</li>
+<li>To split songs, press <strong>INSTALL</strong> on the start screen once. It downloads about 1 GB and needs macOS 14 or newer. Everything else works on macOS 12 or newer.</li>
+</ol>
+<p><strong>For your DAW:</strong> the zip has a VST3 and an Audio Unit (for Logic Pro and GarageBand). <strong>READ ME FIRST</strong> says where to copy them. Macs with an Intel chip aren't supported.</p>
 <h2>Good to know</h2>
 <ul>
-<li>It works without an NVIDIA card, but splitting takes longer: about 3 times the length of the song on a fast laptop.</li>
+<li>The app follows your computer's language. Change it with the EN / ES / FR button at the top right.</li>
+<li>On Windows, it works without an NVIDIA card, but splitting takes longer: about 3 times the length of the song on a fast laptop.</li>
 <li>The MIDI is a strong starting point. Expect to tidy up dense songs.</li>
 <li>Releasing a cover normally needs a licence from the song's writers, and releasing audio made from the stems needs permission from the recording's owner.</li>
 </ul>
@@ -52,6 +61,16 @@ const L = window.LINKS;
 if (L.repo) {
   repo.href = L.repo; repo.hidden = false;
   download.href = L.repo + "/releases/latest"; download.hidden = false;
+  // Link straight to the files of the newest release. The Mac button appears once that release has a Mac file.
+  fetch(L.repo.replace("https://github.com/", "https://api.github.com/repos/") + "/releases/latest")
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(r => {
+      const file = name => (r.assets.find(a => a.name.startsWith(name)) || {}).browser_download_url;
+      if (file("AlienCovers-Portable")) download.href = file("AlienCovers-Portable");
+      if (file("AlienCovers-Mac")) { mac.href = file("AlienCovers-Mac"); mac.hidden = false; }
+      document.getElementById("version").textContent = r.tag_name.replace(/^v/, "");
+    })
+    .catch(() => { mac.href = L.repo + "/releases/latest"; mac.hidden = false; });
 }
 </script>
 </html>

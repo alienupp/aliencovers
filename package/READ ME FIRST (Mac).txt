@@ -1,0 +1,30 @@
+ALIENCOVERS @VERSION@ FOR MAC
+
+You need a Mac with an Apple chip (M1 or newer). The app opens on macOS 12 or newer.
+Splitting songs needs macOS 14 (Sonoma) or newer and about 5 GB of free space.
+
+1. INSTALL
+   Drag AlienCovers.app into your Applications folder.
+
+2. OPEN IT THE FIRST TIME
+   The app isn't signed with an Apple developer account, so macOS stops it once.
+   Try to open it, close the message, then go to
+   System Settings > Privacy & Security, scroll down, and click Open Anyway.
+   Only do this if you trust where you got it. The source code is included.
+
+3. ADD THE AI ENGINE (once, to split songs)
+   Click INSTALL on the start screen. A Terminal window shows the progress.
+   It downloads about 1 GB.
+
+4. USE IT IN YOUR DAW (optional)
+   In Finder, choose Go > Go to Folder, open /Library/Audio/Plug-Ins and copy
+     AlienCovers.vst3       into the VST3 folder         (make the folder if it is missing)
+     AlienCovers.component  into the Components folder   (for Logic Pro and GarageBand)
+   Then rescan plugins in your DAW. If it does not show up, restart the Mac.
+   macOS may ask you to allow it the same way as in step 2.
+
+Your songs are saved in Documents/AlienCovers/Songs.
+Press F1 in the app for the full guide (Fn+F1 on some keyboards).
+To remove the AI engine, delete the AlienCovers folder in ~/Library/Application Support.
+
+Source code, updates and help: https://github.com/alienupp/aliencovers

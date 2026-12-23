@@ -6,7 +6,7 @@ AlienCovers analysis engine.
 
 Usage:
   python aliencovers_engine.py INPUT --out DIR [--model htdemucs_6s|htdemucs] [--quantize 0..1]
-                               [--device auto|cuda|cpu]
+                               [--device auto|cuda|mps|cpu]
 
 Progress protocol (stdout, one per line, parsed by the plugin):
   PROGRESS <0..1> <message>
@@ -57,8 +57,11 @@ def load_audio(path: Path) -> np.ndarray:
         # Fall back to ffmpeg for formats libsndfile can't read.
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td) / "decoded.wav"
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path),
-                            "-ac", "2", "-ar", str(SR), str(tmp)], check=True)
+            if sys.platform == "darwin":   # every Mac can already read M4A, AAC and the like
+                subprocess.run(["afconvert", "-f", "WAVE", "-d", f"LEF32@{SR}", "-c", "2", str(path), str(tmp)], check=True)
+            else:
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path),
+                                "-ac", "2", "-ar", str(SR), str(tmp)], check=True)
             data, sr = sf.read(str(tmp), dtype="float32", always_2d=True)
             data = data.T
 
@@ -112,6 +115,9 @@ def resolve_device(device: str) -> str:
         if torch.cuda.is_available():
             torch.zeros(8, device="cuda").add_(1).cpu()
             return "cuda"
+        if sys.platform == "darwin" and torch.backends.mps.is_available():   # the graphics part of an Apple chip
+            torch.zeros(8, device="mps").add_(1).cpu()
+            return "mps"
     except Exception:
         pass
     return "cpu"
@@ -126,7 +132,8 @@ def with_cpu_fallback(run, device: str, frac: float):
         if device == "cpu":
             raise
         print(f"Graphics card failed: {e}", flush=True)
-    torch.cuda.empty_cache()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     progress(frac, "The graphics card can't do this one, so the processor takes over (slower)")
     return run("cpu")
 
@@ -150,7 +157,13 @@ def separate(mix: np.ndarray, model_name: str, device: str, frac=(0.06, 0.10)) -
     with torch.no_grad():
         def run(dev):
             model.to("cpu")   # after a failure it is half on the card, and apply_model would move it back there
-            return apply_model(model, wav[None], device=dev, shifts=1, split=True, overlap=0.25, progress=False)[0]
+            out = apply_model(model, wav[None], device=dev, shifts=1, split=True, overlap=0.25, progress=False)[0]
+            if dev == "mps":   # the stems must add up to the song; a graphics bug would give silence or noise, not an error
+                out = out.cpu()
+                left = float((out.sum(0) - wav).pow(2).mean() / wav.pow(2).mean())
+                if not left < 0.25:
+                    raise RuntimeError(f"the stems don't add up to the song ({left:.2f})")
+            return out
         sources = with_cpu_fallback(run, device, frac[1])
     sources = sources * std + mean
     return {name: sources[i].cpu().numpy() for i, name in enumerate(model.sources)}
@@ -535,6 +548,24 @@ def shape_chords(notes: list[Note]) -> list[Note]:
     return out
 
 
+def _track_pitch(a16: np.ndarray, hop: int, dev: str):
+    """CREPE's pitch and confidence every hop samples (16 kHz). Same result as torchcrepe.predict with
+    batch_size=2048, but the network sees fewer slices at once: 2048 need several GB of memory."""
+    import torch
+    import torchcrepe
+    size = 2048 if dev == "cuda" else 64
+    pitch, per = [], []
+    for frames in torchcrepe.preprocess(torch.from_numpy(a16)[None], 16000, hop, 2048, "cpu"):
+        prob = torch.cat([torchcrepe.infer(f.to(dev), "full", dev).cpu() for f in frames.split(size)])
+        if not torch.isfinite(prob).all():
+            raise RuntimeError("the pitch tracker returned nonsense")   # with_cpu_fallback tries again on the processor
+        a, b = torchcrepe.postprocess(prob.reshape(1, -1, 360).transpose(1, 2), 65.0, 1000.0, torchcrepe.decode.viterbi,
+                                      return_periodicity=True)
+        pitch.append(a)
+        per.append(b)
+    return torch.cat(pitch, 1), torch.cat(per, 1)
+
+
 def transcribe_vocal_melody(vocal: np.ndarray, device: str) -> list[Note] | None:
     """Lead-vocal melody as clean, singable notes.
 
@@ -555,9 +586,7 @@ def transcribe_vocal_melody(vocal: np.ndarray, device: str) -> list[Note] | None
     hop, dt = 160, 0.01
     with torch.no_grad():
         pitch, per = with_cpu_fallback(
-            lambda dev: torchcrepe.predict(torch.from_numpy(a16)[None].to(dev), 16000, hop, 65.0, 1000.0, "full",
-                                           return_periodicity=True, batch_size=2048, device=dev,
-                                           decoder=torchcrepe.decode.viterbi), device, 0.9)
+            lambda dev: _track_pitch(a16, hop, dev), device, 0.9)
         per = torchcrepe.filter.median(per, 3)
         pitch = torchcrepe.filter.mean(pitch, 3)
     pitch = pitch[0].cpu().numpy()
@@ -1647,7 +1676,7 @@ def main() -> int:
     ap.add_argument("--bpm", type=float, default=0.0, help="tempo of the new arrangement (default: the style's)")
     ap.add_argument("--model", default="htdemucs_6s", choices=["htdemucs_6s", "htdemucs", "htdemucs_ft"])
     ap.add_argument("--quantize", type=float, default=0.0)
-    ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
+    ap.add_argument("--device", default="auto", choices=["auto", "cuda", "mps", "cpu"])
     ap.add_argument("--vocal-model", default="auto", choices=["auto", "same", "htdemucs_ft"],
                     help="separate the lead vocal with a second, vocal-focused model (auto: with htdemucs_6s)")
     args = ap.parse_args()

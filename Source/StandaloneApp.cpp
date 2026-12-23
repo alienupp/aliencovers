@@ -1,4 +1,5 @@
 #include "StandaloneApp.h"
+#include "Language.h"
 
 #ifndef JucePlugin_Build_Standalone
  #define JucePlugin_Build_Standalone 0
@@ -20,9 +21,9 @@ void standalone::showAudioSettings() { if (auto* h = holder()) h->showAudioSetti
 standalone::Output standalone::output()
 {
     auto* h = holder();
-    if (h == nullptr) return { true, "Speakers" };
+    if (h == nullptr) return { true, TRANS ("Speakers") };
     auto* d = h->deviceManager.getCurrentAudioDevice();
-    if (d == nullptr || ! d->isOpen() || d->getActiveOutputChannels().countNumberOfSetBits() == 0) return { false, "No output" };
+    if (d == nullptr || ! d->isOpen() || d->getActiveOutputChannels().countNumberOfSetBits() == 0) return { false, TRANS ("No output") };
     const auto name = h->deviceManager.getAudioDeviceSetup().outputDeviceName;
     return { true, name.isNotEmpty() ? name : d->getName() };
 }
@@ -41,7 +42,7 @@ void standalone::showAudioMenu (juce::Component& target, std::function<void()> c
         if (err.isNotEmpty())
         {
             dm.setAudioDeviceSetup (before, true);
-            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "AlienCovers", "That device could not be opened.\n\n" + err);
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "AlienCovers", TRANS ("That device could not be opened.") + "\n\n" + err);
         }
         h->saveAudioDeviceState();
         if (changed) changed();
@@ -54,17 +55,17 @@ void standalone::showAudioMenu (juce::Component& target, std::function<void()> c
     if (type != nullptr)
     {
         type->scanForDevices();
-        m.addSectionHeader ("Play through");
+        m.addSectionHeader (TRANS ("Play through"));
         for (auto& n : type->getDeviceNames (false))
             m.addItem (n, true, output().ok && n == setup.outputDeviceName, [apply, n] { apply ([n] (auto& s) { s.outputDeviceName = n; s.useDefaultOutputChannels = true; }); });
         if (type->hasSeparateInputsAndOutputs())
         {
             juce::PopupMenu in;
-            in.addItem ("None", true, setup.inputDeviceName.isEmpty(), [apply] { apply ([] (auto& s) { s.inputDeviceName = {}; }); });
+            in.addItem (TRANS ("None"), true, setup.inputDeviceName.isEmpty(), [apply] { apply ([] (auto& s) { s.inputDeviceName = {}; }); });
             for (auto& n : type->getDeviceNames (true))
                 in.addItem (n, true, n == setup.inputDeviceName, [apply, n] { apply ([n] (auto& s) { s.inputDeviceName = n; s.useDefaultInputChannels = true; }); });
             m.addSeparator();
-            m.addSubMenu ("Record from (microphone)", in);
+            m.addSubMenu (TRANS ("Record from (microphone)"), in);
         }
     }
     if (device != nullptr)
@@ -73,9 +74,9 @@ void standalone::showAudioMenu (juce::Component& target, std::function<void()> c
         const double sr = juce::jmax (1.0, device->getCurrentSampleRate());
         for (int n : device->getAvailableBufferSizes())
             if (n >= 64 && n <= 2048)
-                buf.addItem (juce::String (n * 1000.0 / sr, 1) + " ms  (" + juce::String (n) + " samples)", true, n == device->getCurrentBufferSizeSamples(),
+                buf.addItem (ac::trf ("%1 ms  (%2 samples)", juce::String (n * 1000.0 / sr, 1), n), true, n == device->getCurrentBufferSizeSamples(),
                              [apply, n] { apply ([n] (auto& s) { s.bufferSize = n; }); });
-        m.addSubMenu ("Delay (lower = pads and keys feel faster)", buf, buf.getNumItems() > 0);
+        m.addSubMenu (TRANS ("Delay (lower = pads and keys feel faster)"), buf, buf.getNumItems() > 0);
     }
     juce::PopupMenu keys;
     for (auto& d : juce::MidiInput::getAvailableDevices())
@@ -83,11 +84,11 @@ void standalone::showAudioMenu (juce::Component& target, std::function<void()> c
         const bool on = dm.isMidiInputDeviceEnabled (d.identifier);
         keys.addItem (d.name, true, on, [&dm, h, id = d.identifier, on] { dm.setMidiInputDeviceEnabled (id, ! on); h->saveAudioDeviceState(); });
     }
-    if (keys.getNumItems() == 0) keys.addItem ("No MIDI keyboard found", false, false, nullptr);
-    m.addSubMenu ("MIDI keyboards", keys);
+    if (keys.getNumItems() == 0) keys.addItem (TRANS ("No MIDI keyboard found"), false, false, nullptr);
+    m.addSubMenu (TRANS ("MIDI keyboards"), keys);
     m.addSeparator();
-    m.addItem ("Play a test sound", device != nullptr, false, [&dm] { dm.playTestSound(); });
-    m.addItem ("All audio and MIDI settings...", [] { showAudioSettings(); });
+    m.addItem (TRANS ("Play a test sound"), device != nullptr, false, [&dm] { dm.playTestSound(); });
+    m.addItem (TRANS ("All audio and MIDI settings..."), [] { showAudioSettings(); });
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (target));
 }
 
@@ -136,7 +137,7 @@ double standalone::prepareForRecording()
 }
 #else
 bool standalone::available() { return false; }
-standalone::Output standalone::output() { return { true, "Speakers" }; }
+standalone::Output standalone::output() { return { true, TRANS ("Speakers") }; }
 void standalone::showAudioMenu (juce::Component&, std::function<void()>) {}
 void standalone::showAudioSettings() {}
 void standalone::polishWindow (juce::Component&, int, int) {}

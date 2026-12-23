@@ -1,4 +1,5 @@
 #include "PluginHost.h"
+#include "Language.h"
 
 class PluginHost::Window : public juce::DocumentWindow
 {
@@ -48,10 +49,14 @@ const juce::Array<juce::File>& PluginHost::installedPlugins (bool rescan)
             else if (f.isDirectory() && depth < 4) scan (f, depth + 1);
         }
     };
+   #if JUCE_MAC
+    const juce::File roots[] = { juce::File ("/Library/Audio/Plug-Ins/VST3"), juce::File ("~/Library/Audio/Plug-Ins/VST3") };
+   #else
     const juce::File roots[] = {
         juce::File::getSpecialLocation (juce::File::globalApplicationsDirectory).getChildFile ("Common Files").getChildFile ("VST3"),
         juce::File (juce::SystemStats::getEnvironmentVariable ("LOCALAPPDATA", {})).getChildFile ("Programs").getChildFile ("Common").getChildFile ("VST3"),
     };
+   #endif
     for (auto& r : roots)
         if (r.isDirectory()) scan (r, 0);
 
@@ -79,7 +84,7 @@ std::unique_ptr<juce::AudioPluginInstance> PluginHost::create (const juce::Plugi
     auto inst = formats.createPluginInstance (desc, sr, block, error);
     if (inst == nullptr)
     {
-        if (error.isEmpty()) error = "Could not load " + desc.name;
+        if (error.isEmpty()) error = ac::trf ("Could not load %1", desc.name);
         return nullptr;
     }
 
@@ -99,12 +104,12 @@ std::unique_ptr<juce::AudioPluginInstance> PluginHost::create (const juce::Plugi
 
     if (juce::jmax (inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels()) > 16)
     {
-        error = desc.name + " uses more than 16 channels, which AlienCovers can't host";
+        error = ac::trf ("%1 uses more than 16 channels, which AlienCovers can't host", desc.name);
         return nullptr;
     }
     if (inst->getTotalNumOutputChannels() == 0)
     {
-        error = desc.name + " has no audio output";
+        error = ac::trf ("%1 has no audio output", desc.name);
         return nullptr;
     }
     return inst;

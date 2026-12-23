@@ -21,7 +21,7 @@ private:
     class Page;
     juce::Rectangle<int> panel;
     juce::OwnedArray<juce::TextButton> topics;
-    juce::TextButton closeButton { "CLOSE" }, sourceButton { "SOURCE CODE" }, donateButton { "SUPPORT THE PROJECT" };
+    juce::TextButton closeButton { TRANS ("CLOSE") }, sourceButton { TRANS ("SOURCE CODE") }, donateButton { TRANS ("SUPPORT THE PROJECT") };
     juce::Viewport viewport;
     std::unique_ptr<Page> page;
 };

@@ -103,7 +103,7 @@ PitchTrack analysePitch (const AudioClip& clip)
         std::vector<float> cur { pt.midi[i] };
         while (j + 1 < F && pt.midi[j + 1] > 0)
         {
-            std::vector<float> tail (cur.end() - (long) juce::jmin<size_t> (6, cur.size()), cur.end());
+            std::vector<float> tail (cur.end() - (long) std::min<size_t> (6, cur.size()), cur.end());
             std::sort (tail.begin(), tail.end());
             const float ref = tail[tail.size() / 2];
             bool jump = std::abs (pt.midi[j + 1] - ref) > 0.7f;
