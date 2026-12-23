@@ -331,9 +331,9 @@ int main (int argc, char** argv)
     {
     // ---- 0. title
     d.speak ("00");
-    d.songPos = (int) (rate * 1.0);
+    d.songPos = (int) (rate * juce::SystemStats::getEnvironmentVariable ("ALIENCOVERS_DEMO_INTRO", "1").getDoubleValue());
     d.say ("1. Drop in a song", "MP3, WAV or FLAC, straight onto the start screen.");
-    d.card ("ALIENCOVERS", { "Split a song. Swap the sounds. Make it yours.", "How to use it, with \"" + name + "\", an original track" }, 5.0, false, true);
+    d.card ("ALIENCOVERS", { "Split a song. Swap the sounds. Make it yours.", "How to use it, with \"" + name + "\"" }, 5.0, false, true);
     d.speak ("01");
 
     // ---- 1. drop the song
@@ -389,7 +389,9 @@ int main (int argc, char** argv)
     d.songTarget = 0; d.showMouse = true; d.mouse = { 700, 500 };
     d.say ("3. Every part becomes a track", "This is the MIDI version, played by the built-in instruments. Tempo and key are at the top left.");
     d.speak ("03");
-    seekBar (13.0);
+    // the scenes play around this moment (in seconds): choose a full part of the song
+    const double full = juce::SystemStats::getEnvironmentVariable ("ALIENCOVERS_DEMO_AT", "27").getDoubleValue();
+    seekBar (juce::jmax (13.0, full - 14.0));
     d.click (d.button ("Play"));
     d.moveTo ({ 150, 78 }, 0.9);
     d.finishLine (2.6);
@@ -407,9 +409,10 @@ int main (int argc, char** argv)
 
     // ---- 5. quantize, before and after on the same bars
     d.say ("5. Tighten the timing", "BEFORE: the raw MIDI, as played.");
-    for (int i = 0; i < 5; ++i) d.click (d.button ("+"), i == 0 ? 0.6 : 0.08);
+    const int zooms = 5 + juce::jmax (0, juce::roundToInt (std::log2 (song->duration / 90.0) * 2.0));   // about four bars on screen
+    for (int i = 0; i < zooms; ++i) d.click (d.button ("+"), i == 0 ? 0.6 : 0.08);
     d.speak ("05");
-    const double part = 27.0;
+    const double part = juce::SystemStats::getEnvironmentVariable ("ALIENCOVERS_DEMO_AT", "27").getDoubleValue();
     seekBar (part);
     d.finishLine (3.2);
     d.say ("5. Tighten the timing", "Press QUANTIZE and drag until it feels right: all tracks or just one.");
@@ -472,7 +475,7 @@ int main (int argc, char** argv)
     d.finishLine (0.1);
     d.say ("7. Change the tempo and key", "Un-mute the vocal stem and turn TEMPO and KEY. The singer follows too.");
     const int vox = d.track ("Vocals (stem)");
-    seekBar (27.0);
+    seekBar (part);
     d.app->selectTrack (vox);
     d.hold (0.4);
     if (auto* h = d.header (vox)) d.click (d.button ("M", h));
